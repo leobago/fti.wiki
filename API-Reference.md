@@ -239,9 +239,9 @@ int FTI_Status()
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>int</b> 0</code>    | No checkpoints taken yet or recovered successfully | 
-| <code><b>int</b> 1</code>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   | 
-| <code><b>int</b> 2</code>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  | 
+| <code><b>int 0</b></code>    | No checkpoints taken yet or recovered successfully | 
+| <code><b>int 1</b></code>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   | 
+| <code><b>int 2</b></code>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  | 
 
 **DESCRIPTION**  
   
