@@ -351,11 +351,11 @@ The settings in this section, should **ONLY** be changed by advanced users.
 
 [:arrow_up: Top](configuration)  
   
-> This option only impacts if `-DENABLE_LUSTRE` was added to the Cmake command. It sets the striping factor for the MPI-IO file.
+> This option only impacts if `-DENABLE_LUSTRE` was added to the Cmake command. It sets the striping offset for the MPI-IO file.
   
 | Value                         |       Meaning                          |
 | ----------------------------- | ---------------------------------------- |
-| <pre><code><b>int i (0 \<= i \<= INT_MAX )</b></code></pre>  | Striping offset. The striping offset determines the OST to start striping at.  |
+| <pre><code><b>int i (0 \<= i \<= INT_MAX )</b></code></pre>  | Striping offset. The striping offset selects a particular OST to begin striping at.  |
 | <code><b>-1</b></code>  | Assigns the Lustre default value  |
   
 (*default = -1*)  
