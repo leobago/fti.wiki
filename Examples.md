@@ -39,7 +39,7 @@ int main(int argc, char** argv){
   
 **DESCRIPTION**  
   
-> `FTI_Snapshot()` makes a checkpoint by given time and also recovers data after a failure, thus makes the code shorter. Checkpoints intervals can be set in configuration file (see: [ckpt_L1](Configuration#ckpt_L1) - [ckpt_L4](Configuration#ckpt_L4)).  
+> `FTI_Snapshot()` makes a checkpoint by given time and also recovers data after a failure, thus makes the code shorter. Checkpoints intervals can be set in configuration file (see: [ckpt_L1](Configuration#ckpt_l1) - [ckpt_L4](Configuration#ckpt_l4)).  
 
 ## Using FTI_Checkpoint
 
