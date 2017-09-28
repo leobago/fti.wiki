@@ -1,1 +1,1 @@
-Welcome to the fti wiki! (**available soon**)
+Welcome to the fti wiki!
