@@ -6,7 +6,7 @@ data loss and corrupted checkpoint data even in only one node, the execution
 cannot successfully restarted.  
 ## L2
 L2 denotes the second safety level of checkpointing. On initialisation, FTI
-creates a virtual ring for each group of nodes with user defined size (see [group_size](manual###group_size)). The first step of L2 is just a L1 checkpoint. In the second step, the
+creates a virtual ring for each group of nodes with user defined size (see [group_size](Configuration#group_size)). The first step of L2 is just a L1 checkpoint. In the second step, the
 checkpoints are duplicated and the copies stored on the neighbouring node
 in the group.  
   
