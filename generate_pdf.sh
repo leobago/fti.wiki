@@ -17,7 +17,7 @@ for ipre in ${sections[*]}; do
     sed '/^\[.*\]\(.*\)/d' $ipre.md > $ipre
 done
 ## CONVERT FROM MARKDOWN TO HTML
-for i in ${sections[*]}; do grip --user kellekai --pass Lord1!Key --export $i; done
+for i in ${sections[*]}; do grip --export $i; done
 rm ${sections[*]}
 ## CONVERT FROM HTML TO PDF
 wkhtmltopdf toc --xsl-style-sheet toc.xls --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html body.pdf
