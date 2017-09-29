@@ -8,19 +8,21 @@
 ##############################################
 
 ## GENERATE TITLE
-pdflatex title.tex
-pdflatex title.tex
+#pdflatex title.tex
+#pdflatex title.tex
 ## FILES/SECTIONS IN ORDER
-sections=(Home Multilevel-Checkpointing Compilation API-Reference Configuration Configuration-Examples Examples)
+sections=(Introduction Multilevel-Checkpointing Compilation API-Reference Configuration Configuration-Examples Examples)
 ## REMOVE INTERNAL TOC IN SECTIONS
 for ipre in ${sections[*]}; do
     sed '/^\[.*\]\(.*\)/d' $ipre.md > $ipre
 done
 ## CONVERT FROM MARKDOWN TO HTML
+cat Home.md > Home
+grip --export --title=USER-MANUAL Home 
 for i in ${sections[*]}; do grip --export $i; done
-rm ${sections[*]}
+rm ${sections[*]} Home
 ## CONVERT FROM HTML TO PDF
-wkhtmltopdf toc --xsl-style-sheet toc.xls --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html body.pdf
+wkhtmltopdf --disable-external-links Home.html Introduction.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html user-manual.pdf
 rm *.html
-pdftk title.pdf body.pdf output manual.pdf
-rm body.pdf title.pdf title.aux title.out title.log
+#pdftk title.pdf body.pdf output manual.pdf
+#rm body.pdf title.pdf title.aux title.out title.log
