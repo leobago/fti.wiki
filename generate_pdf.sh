@@ -1,4 +1,6 @@
 #!/bin/bash
+## GENERATE TITLE
+pdflatex title.tex
 ## FILES/SECTIONS IN ORDER
 sections=(Home Multilevel-Checkpointing Compilation API-Reference Configuration Configuration-Examples Examples)
 ## REMOVE INTERNAL TOC IN SECTIONS
@@ -9,5 +11,7 @@ done
 for i in ${sections[*]}; do grip --export $i; done
 rm ${sections[*]}
 ## CONVERT FROM HTML TO PDF
-wkhtmltopdf toc --xsl-style-sheet toc.xls --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html manual.pdf
+wkhtmltopdf toc --xsl-style-sheet toc.xls --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html body.pdf
 rm *.html
+pdftk title.pdf body.pdf output manual.pdf
+rm body.pdf title.pdf title.aux title.out title.log

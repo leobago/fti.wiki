@@ -1,0 +1,132 @@
+\documentclass[notitlepage,12pt,a4paper]{report}
+\usepackage[svgnames]{xcolor}
+\usepackage[pdftex]{graphicx} %for embedding images
+\usepackage{url} %for proper url entries
+\usepackage[bookmarks, colorlinks=false, pdfborder={0 0 0}, pdftitle={<pdf title here>}, pdfauthor={<author's name here>}, pdfsubject={<subject here>}, pdfkeywords={<keywords here>}]{hyperref} %for creating links in the pdf version and other additional pdf attributes, no effect on the printed document
+%\usepackage[final]{pdfpages} %for embedding another pdf, remove if not required
+\usepackage{listings}
+%\usepackage[shadow,colorinlistoftodos]{todonotes}
+\usepackage{todonotes}
+\usepackage{titling}
+\usepackage[font={scriptsize,bf}]{caption}
+%\usepackage{showframe}
+\usepackage{etoolbox}
+\usepackage{helvet}
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{}{}{}
+\makeatother
+
+\definecolor{verde}{rgb}{0.25,0.5,0.35}
+\definecolor{jpurple}{rgb}{0.5,0,0.35}
+\definecolor{darkgreen}{rgb}{0.0, 0.2, 0.13}
+\definecolor{diffstart}{named}{Grey}
+\definecolor{diffincl}{named}{Green}
+\definecolor{diffrem}{named}{OrangeRed}
+
+\newcommand{\lststyle}{
+\lstdefinelanguage{diff}{
+  basicstyle=\ttfamily\scriptsize,
+  morecomment=[f][\color{diffstart}]{@@},
+  morecomment=[f][\color{diffincl}]{+\ },
+  morecomment=[f][\color{diffrem}]{-\ }
+}
+\lstdefinelanguage{myFortran}{
+ basicstyle=\ttfamily\scriptsize,
+ keywords=[4]{IF,DO,END,USE},
+ comment=[l]!,
+ morecomment=[l][\color{diffrem}]\#
+}
+
+\lstset{
+	language=myFortran,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{jpurple}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{verde},
+    extendedchars=true,
+    showspaces=false,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true,
+    backgroundcolor=\color{cyan!10},
+    breakautoindent=true,
+    xleftmargin=0pt,
+    tabsize=2,
+    numberblanklines=false,
+}}
+\let\origthelstnumber\thelstnumber
+\makeatletter
+\newcommand*\Suppressnumber{%
+  \lst@AddToHook{OnNewLine}{%
+    \let\thelstnumber\relax%
+     \advance\c@lstnumber-\@ne\relax%
+    }%
+}
+
+\newcommand*\Reactivatenumber[1]{%
+  \lst@AddToHook{OnNewLine}{%
+   \let\thelstnumber\origthelstnumber%
+   \setcounter{lstnumber}{\numexpr#1-1\relax}%
+   %\advance\c@lstnumber\@ne\relax%
+  }%
+}
+
+\makeatother
+
+\newcommand*{\SignatureAndDate}[1]{%
+    \par\noindent\makebox[2.5in]{\hrulefill} \hfill\makebox[2.0in]{\hrulefill}%
+    \par\noindent\makebox[2.5in][l]{#1}      \hfill\makebox[2.0in][l]{Date}%
+}%
+\setlength\parindent{0pt}
+\begin{document}
+\renewcommand\bibname{References} %Renames "Bibliography" to "References" on ref page
+
+\title{FTI Fault tolerance interface}
+\author{
+}
+\date{
+\today \\
+\noindent\makebox[\linewidth]{\rule{\textwidth}{0.4pt}} \\
+\small{\bf Home Institution}: Barcelona Supercomputing Center (BSC), Barcelona, Spain
+\small{\bf Receiving Institution}: Argonne National Laboratory (ANL), Chicago, USA
+\noindent\makebox[\linewidth]{\rule{\textwidth}{0.4pt}}
+}
+\renewcommand{\familydefault}{\sfdefault}
+\begin{titlingpage}
+
+{\Huge\sf FTI - Fault Tolorance Interface}
+
+\vspace{10mm}
+
+\begin{flushleft}
+{\sf{\bf Contact:} \\ Dr. Leonardo Bautista-Gomez (Leo) - \small \href{mailto:leonardo.bautista@bsc.es}{leonardo.bautista@bsc.es} \\ Barcelona Supercomputing Center \\ Carrer de Jordi Girona, 29-31, 08034 Barcelona, SPAIN. \\ Phone : +34 934 13 77 16}
+\end{flushleft}
+
+\vspace{16mm}
+\raggedright
+\noindent\makebox[\linewidth]{\rule{\textwidth}{0.4pt}} \\
+\vspace{4mm}
+\centering
+{\Huge\sf USER MANUAL}
+
+\noindent\makebox[\linewidth]{\rule{\textwidth}{0.4pt}}
+
+
+\centering
+\vspace{15mm}
+
+\vspace{10mm}
+\begin{figure}[!htb]
+	\centering
+    \includegraphics[width=0.5\textwidth]{fti-logo}
+\end{figure}
+\vfill
+
+{\sf Authors: Kai Keller, Tomasz Paluszkiewicz}
+
+\vspace{2mm}
+{\sf Revision: \today}
+\end{titlingpage}
+
+\end{document}
