@@ -1,10 +1,10 @@
 # FTI - Fault Tolerance Interface  
   
 **Contact:**  
-Dr. Leonardo Bautista-Gomez (Leo) - leonardo.bautista@bsc.es
-Barcelona Supercomputing Center
-Carrer de Jordi Girona, 29-31, 08034 Barcelona, SPAIN
-Phone : +34 934 13 77 16
+Dr. Leonardo Bautista-Gomez (Leo) - leonardo.bautista@bsc.es  
+Barcelona Supercomputing Center  
+Carrer de Jordi Girona, 29-31, 08034 Barcelona, SPAIN  
+Phone : +34 934 13 77 16  
   
 --- 
   
