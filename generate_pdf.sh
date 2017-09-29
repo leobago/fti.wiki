@@ -1,0 +1,13 @@
+#!/bin/bash
+## FILES/SECTIONS IN ORDER
+sections=(Home Multilevel-Checkpointing Compilation API-Reference Configuration Configuration-Examples Examples)
+## REMOVE INTERNAL TOC IN SECTIONS
+for ipre in ${sections[*]}; do
+    sed '/^\[.*\]\(.*\)/d' $ipre.md > $ipre
+done
+## CONVERT FROM MARKDOWN TO HTML
+for i in ${sections[*]}; do grip --export $i; done
+rm ${sections[*]}
+## CONVERT FROM HTML TO PDF
+wkhtmltopdf --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html manual.pdf
+rm *.html
