@@ -9,5 +9,5 @@ done
 for i in ${sections[*]}; do grip --export $i; done
 rm ${sections[*]}
 ## CONVERT FROM HTML TO PDF
-wkhtmltopdf --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html manual.pdf
+wkhtmltopdf toc --xsl-style-sheet toc.xls --disable-external-links Home.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html manual.pdf
 rm *.html
