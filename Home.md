@@ -1,6 +1,6 @@
 # FTI - Fault Tolerance Interface  
   
-[(pdf version)](https://github.com/leobago/fti/wikiUuser-manual.pdf)  
+[(pdf version)](https://github.com/leobago/fti/wiki/user-manual.pdf)  
   
 **Contact:**  
 Dr. Leonardo Bautista-Gomez (Leo) - leonardo.bautista@bsc.es  
