@@ -1,5 +1,7 @@
 # FTI - Fault Tolerance Interface  
   
+[(pdf version)](https://github.com/leobago/fti/wikiUuser-manual.pdf)  
+  
 **Contact:**  
 Dr. Leonardo Bautista-Gomez (Leo) - leonardo.bautista@bsc.es  
 Barcelona Supercomputing Center  

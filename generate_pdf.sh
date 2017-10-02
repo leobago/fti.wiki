@@ -16,13 +16,13 @@ sections=(Introduction Multilevel-Checkpointing Compilation API-Reference Config
 for ipre in ${sections[*]}; do
     sed '/^\[.*\]\(.*\)/d' $ipre.md > $ipre
 done
+sed '/^\[.*\]\(.*\)/d' Home.md > Home
 ## CONVERT FROM MARKDOWN TO HTML
-cat Home.md > Home
 grip --export --title=USER-MANUAL Home 
 for i in ${sections[*]}; do grip --export $i; done
 rm ${sections[*]} Home
 ## CONVERT FROM HTML TO PDF
-wkhtmltopdf --disable-external-links Home.html Introduction.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html user-manual.pdf
+wkhtmltopdf --disable-internal-links --disable-external-links Home.html Introduction.html Multilevel-Checkpointing.html Compilation.html API-Reference.html Configuration.html Configuration-Examples.html Examples.html user-manual.pdf
 rm *.html
 #pdftk title.pdf body.pdf output manual.pdf
 #rm body.pdf title.pdf title.aux title.out title.log
