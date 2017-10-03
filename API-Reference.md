@@ -63,6 +63,7 @@ int FTI_Init ( char * configFile , MPI_Comm globalComm )
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  | 
 | <code><b>FTI_NSCS</b></code>  | No Success   |
+| <code><b>FTI_NREC</b></code>  | FTI couldn't recover ckpt files, no recovery possible   |
 
 **DESCRIPTION**
 
@@ -75,7 +76,13 @@ functions, right after MPI initialization.
 int main ( int argc , char **argv ) {
     MPI_Init (&argc , &argv );
     char *path = "config.fti"; // config file path
-    FTI_Init ( path , MPI_COMM_WORLD );
+    int res = FTI_Init ( path , MPI_COMM_WORLD );
+    if (res == FTI_NREC) {
+        printf("Recovery not possible, terminating...");
+        FTI_Finalize();
+        MPI_Finalize();
+        return 1;
+    }
 .
 .
 .
