@@ -56,7 +56,6 @@ int FTI_Init ( char * configFile , MPI_Comm globalComm )
 | -------------------- | ---------------------------------------- |
 | <code><b>char *</b> configFile</code>    | Path to the config file                  | 
 | <code><b>MPI_Comm</b> globalComm</code>  | MPI communicator used for the execution  |
-| <code><b>FTI_NREC</b></code>  | FTI couldn't recover ckpt files, no recovery possible   |
 
 **OUTPUT**  
 
@@ -64,6 +63,7 @@ int FTI_Init ( char * configFile , MPI_Comm globalComm )
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  | 
 | <code><b>FTI_NSCS</b></code>  | No Success   |
+| <code><b>FTI_NREC</b></code>  | FTI couldn't recover ckpt files, no recovery possible   |
 
 **DESCRIPTION**
 
