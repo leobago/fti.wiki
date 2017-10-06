@@ -129,7 +129,7 @@ program test_fti_realloc
     !> EXECUTE ON RESTART
     if ( status .eq. 1 ) then
         !> REALLOCATE TO SIZE AT CHECKPOINT
-        call FTI_Realloc(0, arr)
+        call FTI_Realloc(0, arr, ierr)
         call FTI_recover(ierr)
         !> RESHAPE ARRAY
         arr(1:shape(1),1:shape(2),1:shape(3)) => arr(1:size(arr),1,1)
@@ -214,7 +214,7 @@ program test_fti_realloc
     if ( status .eq. 1 ) then
         !> REALLOCATE TO DIMENSION AT LAST CHECKPOINT
         cPtr = c_loc(arr)
-        call FTI_Realloc(0, cPtr) !> PASS DATA AS C-POINTER
+        call FTI_Realloc(0, cPtr, ierr) !> PASS DATA AS C-POINTER
         call FTI_recover(ierr)
         call c_f_pointer(cPtr, arr, shape) !> CAST BACK TO F-POINTER
         call FTI_Finalize(ierr)
