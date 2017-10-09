@@ -2,7 +2,7 @@
 [CoMD](Aplications-integrated-with-FTI#CoMD)  
  
 ## CoMD 
-[:arrow_up: Top](Aplications-integrated-with-FTI)  
+[:arrow_up: Top](Applications-integrated-with-FTI)  
 Classical molecular dynamics proxy application.
 
 ### File changes
