@@ -1,13 +1,13 @@
-[FTI Datatypes](API-Reference#fti-datatypes)     
-[FTI Constants](API-Reference#fti-constants)   
-[FTI_Init](API-Reference#fti_init)   
-[FTI_InitType](API-Reference#fti_inittype)   
-[FTI_Protect](API-Reference#fti_protect)   
-[FTI_Checkpoint](API-Reference#fti_checkpoint)   
-[FTI_Status](API-Reference#fti_status)  
-[FTI_Recover](API-Reference#fti_recover)   
-[FTI_Snapshot](API-Reference#fti_snapshot)   
-[FTI_Finalize](API-Reference#fti_finalize)    
+[FTI Datatypes](Fortran-API-Reference#fti-datatypes)     
+[FTI Constants](Fortran-API-Reference#fti-constants)   
+[FTI_Init](Fortran-API-Reference#fti_init)   
+[FTI_InitType](Fortran-API-Reference#fti_inittype)   
+[FTI_Protect](Fortran-API-Reference#fti_protect)   
+[FTI_Checkpoint](Fortran-API-Reference#fti_checkpoint)   
+[FTI_Status](Fortran-API-Reference#fti_status)  
+[FTI_Recover](Fortran-API-Reference#fti_recover)   
+[FTI_Snapshot](Fortran-API-Reference#fti_snapshot)   
+[FTI_Finalize](Fortran-API-Reference#fti_finalize)    
    
 ## FTI Datatypes and Constants
 ### FTI Datatypes  
