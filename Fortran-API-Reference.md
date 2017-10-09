@@ -12,7 +12,7 @@
 ## FTI Datatypes and Constants
 ### FTI Datatypes  
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](fortran-api-reference)  
 
 `FTI_CHAR` : FTI data type for chars  
 `FTI_SHRT` : FTI data type for short integers.  
@@ -28,7 +28,7 @@
    
 ### FTI Constants
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](fortran-api-reference)  
 
 `FTI_BUFS` : 256  
 `FTI_DONE` : 1  
@@ -39,7 +39,7 @@
 
 ### FTI_Init
 
-[:arrow_up: Top](Fortran-api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Reads configuration file.
 > * Creates checkpoint directories.
@@ -80,7 +80,7 @@ EXAMPLE
 
 ### FTI_InitType
 
-[:arrow_up: Top](Fortran-api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Initializes a data type.
 
@@ -116,7 +116,7 @@ EXAMPLE
 
 ### FTI_Protect
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Stores metadata concerning the variable to protect.
 
@@ -159,7 +159,7 @@ EXAMPLE
 
 ### FTI_Checkpoint
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Writes values of protected runtime variables to a checkpoint file of requested level.
 
@@ -200,7 +200,7 @@ EXAMPLE
 
 ### FTI_Status
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Returns the current status of the recovery flag.
 
@@ -238,7 +238,7 @@ EXAMPLE
 
 ### FTI_Recover
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Loads checkpoint data from the checkpoint file and initializes the runtime variables of the execution.
 
@@ -287,7 +287,7 @@ EXAMPLE
 
 ### FTI_Snapshot
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Loads checkpoint data and initializes runtime variables upon recovery.
 > * Writes multilevel checkpoints regarding their requested frequencies.
@@ -330,7 +330,7 @@ EXAMPLE
 
 ### FTI_Finalize
 
-[:arrow_up: Top](api-reference)
+[:arrow_up: Top](fortran-api-reference)
 
 > * Frees the allocated memory.
 > * Communicates the end of the execution to dedicated threads.
