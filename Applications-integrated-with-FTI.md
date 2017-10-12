@@ -6,7 +6,7 @@
 Classical molecular dynamics proxy application.
 
 ### File changes
-Integrating FTI in CoMD took only addition of ~60 lines of code in 2 files.
+Integrating FTI in CoMD took only addition of ~60 lines of code in 2 files. All occurrences of `MPI_COMM_WORLD` changed to `FTI_COMM_WORLD` except `FTI_Init("config.fti", MPI_COMM_WORLD);`
 ```C
 File: src-mpi/CoMD.c
 102:    int i = 1;
