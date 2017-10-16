@@ -14,17 +14,9 @@
 
 [:arrow_up: Top](fortran-api-reference)  
 
-`FTI_CHAR` : FTI data type for chars  
-`FTI_SHRT` : FTI data type for short integers.  
-`FTI_INTG` : FTI data type for integers.  
-`FTI_LONG` : FTI data type for long integers.  
-`FTI_UCHR` : FTI data type for unsigned chars.  
-`FTI_USHT` : FTI data type for unsigned short integers.  
-`FTI_UINT` : FTI data type for unsigned integers.  
-`FTI_ULNG` : FTI data type for unsigned long integers.  
-`FTI_SFLT` : FTI data type for single floating point.  
-`FTI_DBLE` : FTI data type for double floating point.  
-`FTI_LDBE` : FTI data type for long double floating point.  
+FTI datatypes are used in the C-API function `FTI_Protect`. With the `count` parameter and the datatype, FTI is able to determine the size of the allocated memory region at `ptr`.  
+  
+The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic data types. Hence the datatype definitions are not necessary here and are not avalable for the Fortran interface.    
    
 ### FTI Constants
 
