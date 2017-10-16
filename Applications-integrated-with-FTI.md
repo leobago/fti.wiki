@@ -1,6 +1,7 @@
 # List of applications integrated with FTI
 [CoMD](Aplications-integrated-with-FTI#CoMD)  
 [CoSP2](Aplications-integrated-with-FTI#CoSP2)
+[LULESH](Aplications-integrated-with-FTI#LULESH)
 ## CoMD 
 [:arrow_up: Top](Applications-integrated-with-FTI)  
 Classical molecular dynamics proxy application.
@@ -936,4 +937,253 @@ loop                 1:    4.4668      10:    4.5643      4.5171      0.0276
 End of calculations [pon, 16 paź 2017, 12:03:18 CEST].
 
 -------------------------------------------------------------------------------
+```
+
+## LULESH
+[:arrow_up: Top](Applications-integrated-with-FTI)  
+
+Livermore Unstructured Lagrangian Explicit Shock Hydrodynamics (LULESH)  
+  
+[https://codesign.llnl.gov/lulesh.php](https://codesign.llnl.gov/lulesh.php)  
+  
+### File changes
+```diff
+diff --git a/LULESH/lulesh.cc b/FTI_LULESH/lulesh.cc
+index a141611..d5572f8 100644
+--- a/LULESH/lulesh.cc
++++ b/FTI_LULESH/lulesh.cc
+@@ -162,6 +162,22 @@ Additional BSD Notice
+ 
+ #include "lulesh.h"
+ 
++//********************
++// Boost Serialization
++//********************
++#include <boost/archive/text_oarchive.hpp>
++#include <boost/archive/text_iarchive.hpp>
++
++#include <sstream>
++// --- File version ---
++#include <fstream>
++std::stringstream locDom_ser;
++
++//*************************
++// FTI Checkpoint - Restart
++//*************************
++#include <fti.h> 
++#define ITER_CKPT 500
+ 
+ /*********************************/
+ /* Data structure implementation */
+@@ -213,7 +229,7 @@ void TimeIncrement(Domain& domain)
+ #if USE_MPI      
+       MPI_Allreduce(&gnewdt, &newdt, 1,
+                     ((sizeof(Real_t) == 4) ? MPI_FLOAT : MPI_DOUBLE),
+-                    MPI_MIN, MPI_COMM_WORLD) ;
++                    MPI_MIN, FTI_COMM_WORLD) ;
+ #else
+       newdt = gnewdt;
+ #endif
+@@ -1061,7 +1077,7 @@ void CalcHourglassControlForElems(Domain& domain,
+       /* Do a check for negative volumes */
+       if ( domain.v(i) <= Real_t(0.0) ) {
+ #if USE_MPI         
+-         MPI_Abort(MPI_COMM_WORLD, VolumeError) ;
++         MPI_Abort(FTI_COMM_WORLD, VolumeError) ;
+ #else
+          exit(VolumeError);
+ #endif
+@@ -1111,7 +1127,7 @@ void CalcVolumeForceForElems(Domain& domain)
+       for ( Index_t k=0 ; k<numElem ; ++k ) {
+          if (determ[k] <= Real_t(0.0)) {
+ #if USE_MPI            
+-            MPI_Abort(MPI_COMM_WORLD, VolumeError) ;
++            MPI_Abort(FTI_COMM_WORLD, VolumeError) ;
+ #else
+             exit(VolumeError);
+ #endif
+@@ -1626,7 +1642,7 @@ void CalcLagrangeElements(Domain& domain, Real_t* vnew)
+          if (vnew[k] <= Real_t(0.0))
+         {
+ #if USE_MPI           
+-           MPI_Abort(MPI_COMM_WORLD, VolumeError) ;
++           MPI_Abort(FTI_COMM_WORLD, VolumeError) ;
+ #else
+            exit(VolumeError);
+ #endif
+@@ -2030,7 +2046,7 @@ void CalcQForElems(Domain& domain, Real_t vnew[])
+ 
+       if(idx >= 0) {
+ #if USE_MPI         
+-         MPI_Abort(MPI_COMM_WORLD, QStopError) ;
++         MPI_Abort(FTI_COMM_WORLD, QStopError) ;
+ #else
+          exit(QStopError);
+ #endif
+@@ -2399,7 +2415,7 @@ void ApplyMaterialPropertiesForElems(Domain& domain, Real_t vnew[])
+           }
+           if (vc <= 0.) {
+ #if USE_MPI             
+-             MPI_Abort(MPI_COMM_WORLD, VolumeError) ;
++             MPI_Abort(FTI_COMM_WORLD, VolumeError) ;
+ #else
+              exit(VolumeError);
+ #endif
+@@ -2683,6 +2699,19 @@ void LagrangeLeapFrog(Domain& domain)
+ #endif   
+ }
+ 
++//Serialization 
++void save (Domain *dom_saved){
++  boost::archive::text_oarchive oa(locDom_ser);
++  oa << dom_saved;
++}
++
++//Deserialization
++Domain* load (){
++  Domain *dom_loaded;
++  boost::archive::text_iarchive ia(locDom_ser);
++  ia >> dom_loaded;
++  return dom_loaded;
++}
+ 
+ /******************************************/
+ 
+@@ -2697,8 +2726,10 @@ int main(int argc, char *argv[])
+    Domain_member fieldData ;
+ 
+    MPI_Init(&argc, &argv) ;
+-   MPI_Comm_size(MPI_COMM_WORLD, &numRanks) ;
+-   MPI_Comm_rank(MPI_COMM_WORLD, &myRank) ;
++   char config_fti[] = "config.fti";
++   FTI_Init(config_fti, MPI_COMM_WORLD);
++   MPI_Comm_size(FTI_COMM_WORLD, &numRanks) ;
++   MPI_Comm_rank(FTI_COMM_WORLD, &myRank) ;
+ #else
+    numRanks = 1;
+    myRank = 0;
+@@ -2755,7 +2786,7 @@ int main(int argc, char *argv[])
+    CommSBN(*locDom, 1, &fieldData) ;
+ 
+    // End initialization
+-   MPI_Barrier(MPI_COMM_WORLD);
++   MPI_Barrier(FTI_COMM_WORLD);
+ #endif   
+    
+    // BEGIN timestep to solution */
+@@ -2766,10 +2797,68 @@ int main(int argc, char *argv[])
+    gettimeofday(&start, NULL) ;
+ #endif
+ //debug to see region sizes
+-//   for(Int_t i = 0; i < locDom->numReg(); i++)
+-//      std::cout << "region" << i + 1<< "size" << locDom->regElemSize(i) <<std::endl;
+-   while((locDom->time() < locDom->stoptime()) && (locDom->cycle() < opts.its)) {
++  // for(Int_t i = 0; i < locDom->numReg(); i++)
++  //    std::cout << "region" << i + 1<< "size" << locDom->regElemSize(i) <<std::endl;
++
++
++//---------------------------------------------------------------------------------------------------------------------//
++
++  //First serialization to get a buffer size  
++  save(locDom);
+ 
++  //Cast std::stringstream -> char*
++  int buffer_size = 0;
++  char* buffer_locDom_ser;
++  std::string tmp = locDom_ser.str();
++  buffer_size = tmp.size();
++  buffer_size += 1000000; //Add this to handle the dynamic change size of the buffer 
++  buffer_locDom_ser = new char [buffer_size];
++  strcpy(buffer_locDom_ser, tmp.c_str());
++
++  //Checkpoint informations
++  int id = 1;
++  int level = 1;
++  int res;
++
++  FTI_Protect(0, &id, 1, FTI_INTG);
++  FTI_Protect(1, &level, 1, FTI_INTG);
++  FTI_Protect(2, buffer_locDom_ser, buffer_size, FTI_CHAR);
++
++
++  //Restart
++  if(FTI_Status() != 0){
++    if(!myRank)
++      std::cout << "---- Restart ----\n";
++
++    res = FTI_Recover();
++
++    //Update checkpoint information
++    if (res != 0) {
++        exit(1);
++    }
++    else { // Update ckpt. id & level
++        level = (level+1)%5; 
++        id++;
++    }
++
++    //Cast char* to stringstream
++    locDom_ser.str(""); //reset the stringstream
++    locDom_ser.str(buffer_locDom_ser);
++
++    //Deserialization
++    Domain *tmp;
++    tmp = load();
++
++    //Set the used by simulation object
++    delete locDom;
++    locDom = NULL;
++    locDom = tmp;
++  }
++
++//---------------------------------------------------------------------------------------------------------------------//
++   if (!myRank)
++     std::cout << "-- Start of the main loop --\n";
++   while((locDom->time() < locDom->stoptime()) && (locDom->cycle() < opts.its)) {
+       TimeIncrement(*locDom) ;
+       LagrangeLeapFrog(*locDom) ;
+ 
+@@ -2777,6 +2866,26 @@ int main(int argc, char *argv[])
+          printf("cycle = %d, time = %e, dt=%e\n",
+                 locDom->cycle(), double(locDom->time()), double(locDom->deltatime()) ) ;
+       }
++
++      //Checkpoint at ITER_CKPT
++      if((locDom->cycle()%ITER_CKPT) == 0 && locDom->cycle() != opts.its){
++
++        //Serialization of locDom in std::stringstream
++        locDom_ser.str("");
++        save(locDom);
++
++        //Cast std::stringstream -> char*
++        std::string tmp = locDom_ser.str();
++        buffer_locDom_ser[0] = '\0'; //reset the buffer
++        strcpy(buffer_locDom_ser, tmp.c_str());
++
++        res = FTI_Checkpoint(id, level);
++        // sleep(3); //for the tests
++        if(res != 0){
++          id++;
++          level= (level%4)+1;
++        }
++      }
+    }
+ 
+    // Use reduced max elapsed time
+@@ -2791,7 +2900,7 @@ int main(int argc, char *argv[])
+    double elapsed_timeG;
+ #if USE_MPI   
+    MPI_Reduce(&elapsed_time, &elapsed_timeG, 1, MPI_DOUBLE,
+-              MPI_MAX, 0, MPI_COMM_WORLD);
++              MPI_MAX, 0, FTI_COMM_WORLD);
+ #else
+    elapsed_timeG = elapsed_time;
+ #endif
+@@ -2806,6 +2915,7 @@ int main(int argc, char *argv[])
+    }
+ 
+ #if USE_MPI
++   FTI_Finalize();
+    MPI_Finalize() ;
+ #endif
 ```
