@@ -46,9 +46,9 @@ FTI_Init ( config_file, global_comm, err )
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| [IN] <code><b>character (len=*)</b> :: config_file</code>    | Path to the config file                  |
-| [IN/OUT] <code><b>integer</b> :: global_comm  | MPI communicator used for the execution  |
-| [OUT] <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
+| <code><b>character (len=*)</b> :: config_file</code> **[IN]**    | Path to the config file                  |
+| <code><b>integer</b> :: global_comm **[IN/OUT]** | MPI communicator used for the execution  |
+| <code><b>integer</b> :: err</code> **[OUT]** | Token for FTI error code.  |
 
 **ERROR HANDLING**
 
