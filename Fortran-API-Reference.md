@@ -61,12 +61,18 @@ FTI_Init ( config_file, global_comm, err )
 **DESCRIPTION**
 
 This function initializes the FTI context. It should be called before other FTI
-functions, right after MPI initialization.
+functions, right after MPI initialization. The MPI communicator passed, must be declared as `integer, target`.
 
 **EXAMPLE**
 
 ```fortran
-EXAMPLE
+integer, target :: rank, nbProcs, err, FTI_comm_world
+
+call MPI_Init(err)
+FTI_comm_world = MPI_COMM_WORLD
+call FTI_Init('config.fti', FTI_comm_world, err) ! modifies FTI_comm_world
+call MPI_Comm_size(FTI_comm_world, nbProcs, err)
+call MPI_Comm_rank(FTI_comm_world, rank, err)
 ```
 ---------------------------------
 
