@@ -1,12 +1,14 @@
 # List of applications integrated with FTI
 [CoMD](Aplications-integrated-with-FTI#CoMD)  
- 
+[CoSP2](Aplications-integrated-with-FTI#CoSP2)
 ## CoMD 
 [:arrow_up: Top](Applications-integrated-with-FTI)  
 Classical molecular dynamics proxy application.
 
+https://github.com/exmatex/CoMD
+
 ### File changes
-Integrating FTI in CoMD took only addition of ~60 lines of code in 2 files. All occurrences of `MPI_COMM_WORLD` changed to `FTI_COMM_WORLD` except `FTI_Init("config.fti", MPI_COMM_WORLD);`
+Integrating FTI in CoMD took only addition of ~30 lines of code in 2 files. All occurrences of `MPI_COMM_WORLD` changed to `FTI_COMM_WORLD` except `FTI_Init("config.fti", MPI_COMM_WORLD);`
 ```C
 File: src-mpi/CoMD.c
 102:    int i = 1;
@@ -464,5 +466,474 @@ commReduce         415:    1.4558     193:    6.4059      3.3989      0.9957
 Mon Oct  9 12:36:52 2017: CoMD Ending
 -------------------------------------------------------------------------------
 End of calculations [pon, 9 paź 2017, 12:36:53 CEST].
+-------------------------------------------------------------------------------
+```
+
+## CoSP2
+[:arrow_up: Top](Applications-integrated-with-FTI)  
+Linear algebra algorithms and workloads for a quantum molecular dynamics (QMD) electronic structure code.
+
+https://github.com/exmatex/CoSP2
+
+### File changes
+Integrating FTI in CoSP2 took only addition of ~30 lines of code in 2 files. All occurrences of `MPI_COMM_WORLD` changed to `FTI_COMM_WORLD` except `FTI_Init("config.fti", MPI_COMM_WORLD);`
+```C
+File: src-mpi/sp2Loop.c 
+Function: sp2Loop()
+56:     FTIT_type RealTInfo;
+57:     FTI_InitType(&RealTInfo, sizeof(real_t));
+58:     int i = 1;
+59:     FTI_Protect(i++, &iter, 1, FTI_INTG);
+60:     FTI_Protect(i++, xmatrix->iia, xmatrix->hsize, FTI_INTG);
+61:     FTI_Protect(i++, xmatrix->jjcontig, xmatrix->hsize * xmatrix->msize , FTI_INTG);
+62:     FTI_Protect(i++, xmatrix->valcontig, xmatrix->hsize * xmatrix->msize, RealTInfo);
+63: 
+64:     if (FTI_Status() != 0) {
+65:       int res = FTI_Recover();
+66:       if (res != 0) {
+67:          printf("\tRecovery failed! FTI_Recover returned %d.\n", res);
+68:       }
+69:     }
+70: 
+...
+153:     if (iter % 10 == 0) {
+154:         int res = FTI_Checkpoint(iter, 1);
+155:         if (res != FTI_DONE) {
+156:               printf("\tCheckpoint failed! FTI_Checkpoint returned %d.\n", res);
+157:         }
+158:     }
+```
+```C
+File: src-mpi/parallel.c
+70: void initParallel(int* argc, char*** argv)
+71: {
+72: #ifdef DO_MPI
+73:    MPI_Init(argc, argv);
+74:    FTI_Init("config.fti", MPI_COMM_WORLD);
+75:    MPI_Comm_rank(MPI_COMM_WORLD, &myRank);
+76:    MPI_Comm_size(MPI_COMM_WORLD, &nRanks);
+77: 
+78:    requestList = (MPI_Request*) malloc(nRanks*sizeof(MPI_Request));
+79:    rUsed = (int*) malloc(nRanks*sizeof(int));
+80:    for (int i = 0; i < nRanks; i++) { rUsed[i] = 0; }
+81: #endif
+82: }
+83: 
+84: void destroyParallel()
+85: {
+86: #ifdef DO_MPI
+87:    free(requestList);
+88:    FTI_Finalize();
+89:    MPI_Finalize();
+90: #endif
+91: }
+```
+### Results
+#### Log of run without FTI integrated.
+```bash
+===============================================================================
+                   Poznan Supercomputing and Networking Center
+
+                               eagle.man.poznan.pl
+===============================================================================
+-------------------------------------------------------------------------------
+Support:        support-hpc@man.poznan.pl
+-------------------------------------------------------------------------------
+CoSP2: SP2 Loop
+
+Parameters:
+msparse = 80  hDim = 98304  debug = 1
+hmatName = 
+eps = 1e-05  hEps = 1e-16
+idemTol = 1e-14
+
+hDim = 98304 M = 80
+Adjusted M = 96
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 3 local row min = 18432  row max = 24576  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 1 local row min = 6144  row max = 12288  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 11 local row min = 67584  row max = 73728  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 13 local row min = 79872  row max = 86016  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 8 local row min = 49152  row max = 55296  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 7 local row min = 43008  row max = 49152  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 6 local row min = 36864  row max = 43008  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 4 local row min = 24576  row max = 30720  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 9 local row min = 55296  row max = 61440  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 10 local row min = 61440  row max = 67584  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 14 local row min = 86016  row max = 92160  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 12 local row min = 73728  row max = 79872  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 2 local row min = 12288  row max = 18432  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+total procs = 16  total rows = 98304  total cols = 96
+global row min = 0  row max = 98304  row extent = 98304
+rank = 0 local row min = 0  row max = 6144  row extent = 6144
+
+Sparsity:
+Initial sparsity = 672042, fraction = 6.258879e-04, Avg per row = 6.836365
+Max per row = 7
+I = 4, count = 2, fraction = 0.000020
+I = 5, count = 621, fraction = 0.006317
+I = 6, count = 14838, fraction = 0.150940
+I = 7, count = 82843, fraction = 0.842723
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 15 local row min = 92160  row max = 98304  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 5 local row min = 30720  row max = 36864  row extent = 6144
+
+Gershgorin:
+New  eMax, eMin = 1.745500e+00, -7.356212e-01
+bufferSize = 9437184
+Initial sparsity normalized = 672042, fraction = 6.258879e-04,  avg = 6.83636, max = 7
+
+SP2Loop:
+iter = 0  trX = 4.935743e+04  trX2 = 2.720037e+04
+iter = 1  trX = 2.720037e+04  trX2 = 9.994787e+03
+iter = 2  trX = 4.440595e+04  trX2 = 2.485384e+04
+iter = 3  trX = 6.395806e+04  trX2 = 4.735425e+04
+iter = 4  trX = 4.735425e+04  trX2 = 3.149323e+04
+iter = 5  trX = 6.321528e+04  trX2 = 5.026180e+04
+iter = 6  trX = 5.026180e+04  trX2 = 3.881328e+04
+iter = 7  trX = 3.881328e+04  trX2 = 2.922713e+04
+iter = 8  trX = 4.839943e+04  trX2 = 4.062611e+04
+iter = 9  trX = 5.617275e+04  trX2 = 4.981154e+04
+iter = 10  trX = 4.981154e+04  trX2 = 4.464542e+04
+iter = 11  trX = 4.464542e+04  trX2 = 4.032639e+04
+iter = 12  trX = 4.896445e+04  trX2 = 4.554145e+04
+iter = 13  trX = 5.238745e+04  trX2 = 4.956883e+04
+iter = 14  trX = 4.956883e+04  trX2 = 4.731790e+04
+iter = 15  trX = 4.731790e+04  trX2 = 4.544718e+04
+iter = 16  trX = 4.918861e+04  trX2 = 4.771064e+04
+iter = 17  trX = 4.771064e+04  trX2 = 4.649398e+04
+iter = 18  trX = 4.892731e+04  trX2 = 4.795556e+04
+iter = 19  trX = 4.989906e+04  trX2 = 4.910173e+04
+iter = 20  trX = 4.910173e+04  trX2 = 4.855031e+04
+iter = 21  trX = 4.965316e+04  trX2 = 5.060054e+04
+iter = 22  trX = 4.870578e+04  trX2 = -9.750371e+05
+iter = 23  trX = 1.072449e+06  trX2 = -5.136388e+12
+iter = 24  trX = -5.136388e+12  trX2 = 7.295617e+24
+
+Results:
+X2 Sparsity CCN = 2906510, fraction = 2.706898e-03 avg = 29.5665, max = 89
+D Sparsity AAN = 2906464, fraction = 2.706856e-03 avg = 29.5661, max = 89
+Number of iterations = 25
+
+
+Counters for Rank 0
+       Counter          Calls    Avg/Call(MB)         Total(MB)   
+_________________________________________________________________
+reduce                    29           0.0000            0.0004
+send                      39           2.2910           89.3504
+recv                      39           2.2772           88.8095
+
+Counter Statistics Across 16 Ranks:
+        Counter      Rank: Min(MB)        Rank: Max(MB)       Avg(MB)      Stdev(MB)
+_______________________________________________________________________________________
+reduce               0:      0.0004       0:      0.0004        0.0004        0.0000
+send                15:     87.4100       7:    138.5495      129.9097       15.7564
+recv                15:     88.4093       6:    137.0340      129.9097       15.6236
+
+
+Timings for Rank 0
+        Timer        # Calls    Avg/Call (s)   Total (s)    % Loop
+___________________________________________________________________
+total                      1       3.4711        3.4711      100.00
+loop                       1       3.4711        3.4711      100.00
+  pre                      1       0.5444        0.5444       15.68
+  sp2Loop                  1       2.7193        2.7193       78.34
+    norm                   1       0.0417        0.0417        1.20
+    x2                    25       0.0473        1.1820       34.05
+    xadd                  13       0.0454        0.5899       16.99
+    xset                  12       0.0383        0.4591       13.23
+    exchange              50       0.0032        0.1576        4.54
+    reduceComm            29       0.0070        0.2034        5.86
+
+Timing Statistics Across 16 Ranks:
+        Timer        Rank: Min(s)       Rank: Max(s)      Avg(s)    Stdev(s)
+_____________________________________________________________________________
+total                1:    3.4591      15:    3.5566      3.5160      0.0296
+loop                 1:    3.4591      15:    3.5566      3.5160      0.0296
+  pre                3:    0.4203       5:    0.5927      0.5180      0.0440
+  sp2Loop           15:    2.7191      12:    2.7256      2.7229      0.0019
+    norm             3:    0.0082       7:    0.0450      0.0376      0.0112
+    x2               1:    0.2678      15:    1.1916      1.0701      0.3027
+    xadd             1:    0.0548       0:    0.5899      0.5167      0.1744
+    xset             1:    0.0408      15:    0.4638      0.4071      0.1383
+    exchange         0:    0.1576       1:    1.1532      0.3589      0.2991
+    reduceComm       5:    0.0513       3:    1.4170      0.3006      0.4217
+-------------------------------------------------------------------------------
+
+End of calculations [pon, 16 paź 2017, 12:17:13 CEST].
+
+-------------------------------------------------------------------------------
+```
+#### Log of run with FTI integrated.
+
+```bash
+-------------------------------------------------------------------------------
+Support:        support-hpc@man.poznan.pl
+-------------------------------------------------------------------------------
+[ FTI  Information ] : Reading FTI configuration file (/home/users/ksiero1/CoSP2/bin/config.fti)... 
+[ FTI  Information ] : The execution ID is: 2017-10-16_12-02-59 
+[ FTI  Information ] : FTI has been initialized. 
+CoSP2: SP2 Loop
+
+Parameters:
+msparse = 80  hDim = 98304  debug = 1
+hmatName = 
+eps = 1e-05  hEps = 1e-16
+idemTol = 1e-14
+
+hDim = 98304 M = 80
+Adjusted M = 96
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 1 local row min = 6144  row max = 12288  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 3 local row min = 18432  row max = 24576  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 10 local row min = 61440  row max = 67584  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+total procs = 16  total rows = 98304  total cols = 96
+global row min = 0  row max = 98304  row extent = 98304
+rank = 0 local row min = 0  row max = 6144  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 5 local row min = 30720  row max = 36864  row extent = 6144
+
+Sparsity:
+Initial sparsity = 672042, fraction = 6.258879e-04, Avg per row = 6.836365
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 6 local row min = 36864  row max = 43008  row extent = 6144
+Max per row = 7
+I = 4, count = 2, fraction = 0.000020
+I = 5, count = 621, fraction = 0.006317
+I = 6, count = 14838, fraction = 0.150940
+I = 7, count = 82843, fraction = 0.842723
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 13 local row min = 79872  row max = 86016  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 7 local row min = 43008  row max = 49152  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 12 local row min = 73728  row max = 79872  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 15 local row min = 92160  row max = 98304  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 8 local row min = 49152  row max = 55296  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 11 local row min = 67584  row max = 73728  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 14 local row min = 86016  row max = 92160  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 4 local row min = 24576  row max = 30720  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 9 local row min = 55296  row max = 61440  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 2 local row min = 12288  row max = 18432  row extent = 6144
+
+Gershgorin:
+New  eMax, eMin = 1.745500e+00, -7.356212e-01
+bufferSize = 9437184
+Initial sparsity normalized = 672042, fraction = 6.258879e-04,  avg = 6.83636, max = 7
+[ FTI  Information ] : Variable ID 1 to protect. Current ckpt. size per rank is 0.00MB. 
+[ FTI  Information ] : Variable ID 2 to protect. Current ckpt. size per rank is 0.38MB. 
+[ FTI  Information ] : Variable ID 3 to protect. Current ckpt. size per rank is 36.38MB. 
+[ FTI  Information ] : Variable ID 4 to protect. Current ckpt. size per rank is 108.38MB. 
+[ FTI  Information ] : Variable ID 5 to protect. Current ckpt. size per rank is 108.75MB. 
+[ FTI  Information ] : Variable ID 6 to protect. Current ckpt. size per rank is 144.75MB. 
+[ FTI  Information ] : Variable ID 7 to protect. Current ckpt. size per rank is 216.75MB. 
+
+SP2Loop:
+iter = 0  trX = 4.935743e+04  trX2 = 2.720037e+04
+iter = 1  trX = 2.720037e+04  trX2 = 9.994787e+03
+iter = 2  trX = 4.440595e+04  trX2 = 2.485384e+04
+iter = 3  trX = 6.395806e+04  trX2 = 4.735425e+04
+iter = 4  trX = 4.735425e+04  trX2 = 3.149323e+04
+iter = 5  trX = 6.321528e+04  trX2 = 5.026180e+04
+iter = 6  trX = 5.026180e+04  trX2 = 3.881328e+04
+iter = 7  trX = 3.881328e+04  trX2 = 2.922713e+04
+iter = 8  trX = 4.839943e+04  trX2 = 4.062611e+04
+iter = 9  trX = 5.617275e+04  trX2 = 4.981154e+04
+[ FTI  Information ] : Post-checkpoint took 0.00 sec. (Pt:0.00s, Cl:0.00s) 
+[ FTI  Information ] : Ckpt. ID 10 (L1) (216.75 MB/proc) taken in 9.00 sec. (Wt:0.00s, Wr:9.00s, Ps:0.00s) 
+iter = 10  trX = 4.981154e+04  trX2 = 4.464542e+04
+iter = 11  trX = 4.464542e+04  trX2 = 4.032639e+04
+iter = 12  trX = 4.896445e+04  trX2 = 4.554145e+04
+iter = 13  trX = 5.238745e+04  trX2 = 4.956883e+04
+iter = 14  trX = 4.956883e+04  trX2 = 4.731790e+04
+--------------------------------------------------------------------------
+mpirun has exited due to process rank 3 with PID 12638 on
+node e0700 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpirun (as reported here).
+
+You can avoid this message by specifying -quiet on the mpirun command line.
+
+--------------------------------------------------------------------------
+[ FTI  Information ] : Reading FTI configuration file (/home/users/ksiero1/CoSP2/bin/config.fti)... 
+[ FTI  Information ] : This is a restart. The execution ID is: 2017-10-16_12-02-59 
+[ FTI  Information ] : Recovering successfully from level 1. 
+[ FTI  Information ] : FTI has been initialized. 
+CoSP2: SP2 Loop
+
+Parameters:
+msparse = 80  hDim = 98304  debug = 1
+hmatName = 
+eps = 1e-05  hEps = 1e-16
+idemTol = 1e-14
+
+hDim = 98304 M = 80
+Adjusted M = 96
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 1 local row min = 6144  row max = 12288  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 3 local row min = 18432  row max = 24576  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 15 local row min = 92160  row max = 98304  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 4 local row min = 24576  row max = 30720  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 9 local row min = 55296  row max = 61440  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 13 local row min = 79872  row max = 86016  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 5 local row min = 30720  row max = 36864  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 11 local row min = 67584  row max = 73728  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 12 local row min = 73728  row max = 79872  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 8 local row min = 49152  row max = 55296  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 10 local row min = 61440  row max = 67584  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 6 local row min = 36864  row max = 43008  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 7 local row min = 43008  row max = 49152  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 14 local row min = 86016  row max = 92160  row extent = 6144
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+total procs = 16  total rows = 98304  total cols = 96
+global row min = 0  row max = 98304  row extent = 98304
+rank = 0 local row min = 0  row max = 6144  row extent = 6144
+
+Sparsity:
+Initial sparsity = 672042, fraction = 6.258879e-04, Avg per row = 6.836365
+Max per row = 7
+I = 4, count = 2, fraction = 0.000020
+I = 5, count = 621, fraction = 0.006317
+I = 6, count = 14838, fraction = 0.150940
+I = 7, count = 82843, fraction = 0.842723
+Generated H Matrix nnz = 672042 avg nnz/row = 6
+rank = 2 local row min = 12288  row max = 18432  row extent = 6144
+
+Gershgorin:
+New  eMax, eMin = 1.745500e+00, -7.356212e-01
+bufferSize = 9437184
+Initial sparsity normalized = 672042, fraction = 6.258879e-04,  avg = 6.83636, max = 7
+[ FTI  Information ] : Variable ID 1 to protect. Current ckpt. size per rank is 0.00MB. 
+[ FTI  Information ] : Variable ID 2 to protect. Current ckpt. size per rank is 0.38MB. 
+[ FTI  Information ] : Variable ID 3 to protect. Current ckpt. size per rank is 36.38MB. 
+[ FTI  Information ] : Variable ID 4 to protect. Current ckpt. size per rank is 108.38MB. 
+[ FTI  Information ] : Variable ID 5 to protect. Current ckpt. size per rank is 108.75MB. 
+[ FTI  Information ] : Variable ID 6 to protect. Current ckpt. size per rank is 144.75MB. 
+[ FTI  Information ] : Variable ID 7 to protect. Current ckpt. size per rank is 216.75MB. 
+
+SP2Loop:
+iter = 10  trX = 4.981154e+04  trX2 = 4.464542e+04
+iter = 11  trX = 4.464542e+04  trX2 = 4.032639e+04
+iter = 12  trX = 4.896445e+04  trX2 = 4.554145e+04
+iter = 13  trX = 5.238745e+04  trX2 = 4.956883e+04
+iter = 14  trX = 4.956883e+04  trX2 = 4.731790e+04
+iter = 15  trX = 4.731790e+04  trX2 = 4.544718e+04
+iter = 16  trX = 4.918861e+04  trX2 = 4.771064e+04
+iter = 17  trX = 4.771064e+04  trX2 = 4.649398e+04
+iter = 18  trX = 4.892731e+04  trX2 = 4.795556e+04
+iter = 19  trX = 4.989906e+04  trX2 = 4.910173e+04
+[ FTI  Information ] : Post-checkpoint took 0.02 sec. (Pt:0.00s, Cl:0.02s) 
+[ FTI  Information ] : Ckpt. ID 20 (L1) (216.75 MB/proc) taken in 1.18 sec. (Wt:0.00s, Wr:1.16s, Ps:0.02s) 
+iter = 20  trX = 4.910173e+04  trX2 = 4.855031e+04
+iter = 21  trX = 4.965316e+04  trX2 = 5.060054e+04
+iter = 22  trX = 4.870578e+04  trX2 = -9.750371e+05
+iter = 23  trX = 1.072449e+06  trX2 = -5.136388e+12
+iter = 24  trX = -5.136388e+12  trX2 = 7.295617e+24
+
+Results:
+X2 Sparsity CCN = 2906510, fraction = 2.706898e-03 avg = 29.5665, max = 89
+D Sparsity AAN = 2906464, fraction = 2.706856e-03 avg = 29.5661, max = 89
+Number of iterations = 25
+
+
+Counters for Rank 0
+       Counter          Calls    Avg/Call(MB)         Total(MB)   
+_________________________________________________________________
+reduce                    19           0.0000            0.0003
+send                      29           2.6508           76.8721
+recv                      29           2.6315           76.3141
+
+Counter Statistics Across 16 Ranks:
+        Counter      Rank: Min(MB)        Rank: Max(MB)       Avg(MB)      Stdev(MB)
+_______________________________________________________________________________________
+reduce               0:      0.0003       0:      0.0003        0.0003        0.0000
+send                15:     74.9711       7:    113.5838      106.5789       11.6620
+recv                15:     75.9751       6:    112.0425      106.5789       11.5183
+
+
+Timings for Rank 0
+        Timer        # Calls    Avg/Call (s)   Total (s)    % Loop
+___________________________________________________________________
+total                      1       4.4862        4.4862      100.00
+loop                       1       4.4862        4.4862      100.00
+  pre                      1       0.5449        0.5449       12.15
+  sp2Loop                  1       3.7464        3.7464       83.51
+    norm                   1       0.0439        0.0439        0.98
+    x2                    15       0.0423        0.6340       14.13
+    xadd                   8       0.1030        0.8236       18.36
+    xset                   7       0.0369        0.2582        5.76
+    exchange              30       0.0033        0.0982        2.19
+    reduceComm            19       0.0210        0.3999        8.91
+
+Timing Statistics Across 16 Ranks:
+        Timer        Rank: Min(s)       Rank: Max(s)      Avg(s)    Stdev(s)
+_____________________________________________________________________________
+total                1:    4.4668      10:    4.5643      4.5171      0.0276
+loop                 1:    4.4668      10:    4.5643      4.5171      0.0276
+  pre                1:    0.4197       2:    0.5793      0.5138      0.0399
+  sp2Loop            9:    3.7438       8:    3.7513      3.7490      0.0019
+    norm             1:    0.0081       6:    0.0463      0.0350      0.0112
+    x2               3:    0.1789      13:    0.7067      0.5970      0.1598
+    xadd             1:    0.0360      10:    0.8244      0.6514      0.2632
+    xset             3:    0.0240       7:    0.2859      0.2339      0.0798
+    exchange         0:    0.0982       3:    1.1791      0.4241      0.3105
+    reduceComm       7:    0.1875       1:    1.2948      0.4136      0.3341
+[ FTI  Information ] : FTI has been finalized. 
+-------------------------------------------------------------------------------
+
+End of calculations [pon, 16 paź 2017, 12:03:18 CEST].
+
 -------------------------------------------------------------------------------
 ```
