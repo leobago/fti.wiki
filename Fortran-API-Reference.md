@@ -44,11 +44,11 @@ FTI_Init ( config_file, global_comm, err )
 ```
 **ARGUMENTS**
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>character (len=*)</b> :: config_file **[IN]** </code>   | Path to the config file                  |
-| <code><b>integer</b> :: global_comm **[IN/OUT]** </code> | MPI communicator used for the execution  |
-| <code><b>integer</b> :: err **[OUT]** </code> | Token for FTI error code.  |
+| Variable             |  |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>character (len=*)</b> :: config_file</code> | **[IN]**   | Path to the config file                  |
+| <code><b>integer</b> :: global_comm</code> | **[IN/OUT]** | MPI communicator used for the execution  |
+| <code><b>integer</b> :: err</code> | **[OUT]** | Token for FTI error code.  |
 
 **ERROR HANDLING**
 
