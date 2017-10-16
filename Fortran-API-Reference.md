@@ -33,7 +33,7 @@ The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic 
 
 [:arrow_up: Top](fortran-api-reference)
 
-> * Reads configuration file.
+> * Reads configuration file.i
 > * Creates checkpoint directories.
 > * Detects topology of the system.
 > * Regenerates data upon recovery.
@@ -46,9 +46,9 @@ FTI_Init ( config_file, global_comm, err )
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>character, intent(IN)</b> :: config_file</code>    | Path to the config file                  |
-| <code><b>integer, intent(INOUT)</b> :: global_comm  | MPI communicator used for the execution  |
-| <code><b>integer, intent(OUT)</b> :: err</code>  | Token for FTI error code.  |
+| <code><b>character (len=*)</b> :: config_file</code>    | Path to the config file                  |
+| <code><b>integer</b> :: global_comm  | MPI communicator used for the execution  |
+| <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
 
 **OUTPUT**
 
