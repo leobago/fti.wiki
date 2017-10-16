@@ -947,6 +947,9 @@ Livermore Unstructured Lagrangian Explicit Shock Hydrodynamics (LULESH)
 [https://codesign.llnl.gov/lulesh.php](https://codesign.llnl.gov/lulesh.php)  
   
 ### File changes
+
+In order to perform the cast from an C++ object to a char buffer, BOOST serialization was used. Three files were modified to port FTI: `lulesh.cc`, `lulesh.h` and `lulesh-comm.cc`. The modifications to the first two files are shown here. The modifications to the third file were barely the replacement of `MPI_COMM_WORLD` to `FTI_COMM_WORLD` and are not listed here.  
+  
 ```diff
 diff --git a/LULESH/lulesh.cc b/FTI_LULESH/lulesh.cc
 index a141611..d5572f8 100644
@@ -1186,4 +1189,299 @@ index a141611..d5572f8 100644
 +   FTI_Finalize();
     MPI_Finalize() ;
  #endif
+```
+```diff
+diff --git a/LULESH/lulesh.h b/FTI_LULESH/lulesh.h
+index b6afd5c..1ca6a59 100644
+--- a/LULESH/lulesh.h
++++ b/FTI_LULESH/lulesh.h
+@@ -24,6 +24,16 @@
+ #include <math.h>
+ #include <vector>
+ 
++//********************
++// Boost Serialization
++//********************
++#include <boost/serialization/vector.hpp>
++#include <iostream>
++#include <fstream>
++#if _OPENMP
++#include <omp.h>
++#endif
++
+ //**************************************************
+ // Allow flexibility for arithmetic representations 
+ //**************************************************
+@@ -133,6 +143,27 @@ class Domain {
+           Index_t rowLoc, Index_t planeLoc,
+           Index_t nx, Int_t tp, Int_t nr, Int_t balance, Int_t cost);
+ 
++   Domain ()   :
++   m_e_cut(Real_t(1.0e-7)),
++   m_p_cut(Real_t(1.0e-7)),
++   m_q_cut(Real_t(1.0e-7)),
++   m_v_cut(Real_t(1.0e-10)),
++   m_u_cut(Real_t(1.0e-7)),
++   m_hgcoef(Real_t(3.0)),
++   m_ss4o3(Real_t(4.0)/Real_t(3.0)),
++   m_qstop(Real_t(1.0e+12)),
++   m_monoq_max_slope(Real_t(1.0)),
++   m_monoq_limiter_mult(Real_t(2.0)),
++   m_qlc_monoq(Real_t(0.5)),
++   m_qqc_monoq(Real_t(2.0)/Real_t(3.0)),
++   m_qqc(Real_t(2.0)),
++   m_eosvmax(Real_t(1.0e+9)),
++   m_eosvmin(Real_t(1.0e-9)),
++   m_pmin(Real_t(0.)),
++   m_emin(Real_t(-1.0e+15)),
++   m_dvovmax(Real_t(0.1)),
++   m_refdens(Real_t(1.0)) {};
++
+    //
+    // ALLOCATION
+    //
+@@ -423,6 +454,243 @@ class Domain {
+    void SetupElementConnectivities(Int_t edgeElems);
+    void SetupBoundaryConditions(Int_t edgeElems);
+ 
++   friend class boost::serialization::access;
++   template <typename Archive>
++   void serialize(Archive &ar, const unsigned int version){
++
++
++      //Check de/serialization
++      // if(Archive::is_loading::value){
++      //    std::cout << "-------------------------\n";
++      //    std::cout << "Start of deserialization.\n";
++      //    std::cout << "-------------------------\n";
++      // }
++      // else {
++      //    std::cout << "-------------------------\n";
++      //    std::cout << "Start of serialization.\n";
++      //    std::cout << "-------------------------\n";
++      // }
++
++      ar & m_x ;  /* coordinates */
++      ar & m_y;
++      ar & m_z;
++
++      ar & m_xd ; /* velocities */
++      ar & m_yd ;
++      ar & m_zd ;
++
++      ar & m_xdd ; /* accelerations */
++      ar & m_ydd ;
++      ar & m_zdd ;
++
++      ar & m_fx ;  /* forces */
++      ar & m_fy ;
++      ar & m_fz ;
++
++      ar & m_nodalMass ;  /* mass */
++
++      ar & m_symmX ;  /* symmetry plane nodesets */
++      ar & m_symmY ;
++      ar & m_symmZ ;
++
++      // Element-centered
++
++      ar & m_numRanks ;
++      ar & m_colLoc ;
++      ar & m_rowLoc ;
++      ar & m_planeLoc ;
++      ar & m_tp ;
++
++      ar & m_sizeX ;
++      ar & m_sizeY ;
++      ar & m_sizeZ ;
++      ar & m_numElem ;
++      ar & m_numNode ;
++
++      ar & m_maxPlaneSize ;
++      ar & m_maxEdgeSize ;
++
++      // Region information
++      ar &  m_numReg ;
++      ar &  m_cost; //imbalance cost
++      
++      if(Archive::is_loading::value){
++         m_regElemSize = new Index_t[m_numReg];
++      }
++      ar & boost::serialization::make_array <Index_t> (m_regElemSize, m_numReg); // Size of region sets
++
++      if(Archive::is_loading::value){
++         m_regNumList = new Index_t[m_numElem];
++      }
++      ar & boost::serialization::make_array <Index_t> (m_regNumList, m_numElem); // Region number per domain element
++
++      if(Archive::is_loading::value){
++         m_regElemlist = new Index_t*[m_numReg];
++         for (int i = 0; i < m_numReg; i++){
++            m_regElemlist[i] = new Index_t[m_regElemSize[i]];
++         }
++      }
++
++      for (int i = 0; i < m_numReg; i++){
++         ar & boost::serialization::make_array <Index_t> (m_regElemlist[i], m_regElemSize[i]);
++      }
++
++      ar &  m_nodelist ;     /* elemToNode connectivity */
++
++      ar & m_lxim ;  /* element connectivity across each face */
++      ar & m_lxip ;
++      ar & m_letam ;
++      ar & m_letap ;
++      ar & m_lzetam ;
++      ar & m_lzetap ;
++
++      ar & m_elemBC ;  /* symmetry/free-surface flags for each elem face */
++
++      ar & m_dxx ;  /* principal strains -- temporary */
++      ar & m_dyy ;
++      ar & m_dzz ;
++
++      ar & m_delv_xi ;    /* velocity gradient -- temporary */
++      ar & m_delv_eta ;
++      ar & m_delv_zeta ;
++
++      ar & m_delx_xi ;    /* coordinate gradient -- temporary */
++      ar & m_delx_eta ;
++      ar & m_delx_zeta ;
++
++      ar & m_e ;   /* energy */
++
++      ar & m_p ;   /* pressure */
++      ar & m_q ;   /* q */
++      ar & m_ql ;  /* linear term for q */
++      ar & m_qq ;  /* quadratic term for q */
++
++      ar & m_v ;     /* relative volume */
++      ar & m_volo ;  /* reference volume */
++      ar & m_vnew ;  /* new relative volume -- temporary */
++      ar & m_delv ;  /* m_vnew - m_v */
++      ar & m_vdov ;  /* volume derivative over volume */
++
++      ar & m_arealg ;  /* characteristic length of an element */
++
++      ar & m_ss ;      /* "sound speed" */
++
++      ar & m_elemMass ;  /* mass */
++
++      // Cutoffs (treat as constants)
++      ar & const_cast<Real_t &>(m_e_cut);
++      ar & const_cast<Real_t &>(m_p_cut);
++      ar & const_cast<Real_t &>(m_q_cut);
++      ar & const_cast<Real_t &>(m_v_cut);
++      ar & const_cast<Real_t &>(m_u_cut);
++
++      // Other constants (usually setable, but hardcoded in this proxy app)
++      ar & const_cast<Real_t &>(m_hgcoef);
++      ar & const_cast<Real_t &>(m_ss4o3);
++      ar & const_cast<Real_t &>(m_qstop);
++      ar & const_cast<Real_t &>(m_monoq_max_slope);
++      ar & const_cast<Real_t &>(m_monoq_limiter_mult);  
++      ar & const_cast<Real_t &>(m_qlc_monoq);
++      ar & const_cast<Real_t &>(m_qqc_monoq);
++      ar & const_cast<Real_t &>(m_qqc);
++      ar & const_cast<Real_t &>(m_eosvmax);
++      ar & const_cast<Real_t &>(m_eosvmin);
++      ar & const_cast<Real_t &>(m_pmin);
++      ar & const_cast<Real_t &>(m_emin);
++      ar & const_cast<Real_t &>(m_dvovmax);
++      ar & const_cast<Real_t &>(m_refdens);
++
++      // Variables to keep track of timestep, simulation time, and cycle
++      ar &  m_dtcourant ;         // courant constraint 
++      ar &  m_dthydro ;           // volume change constraint 
++      ar &   m_cycle ;             // iteration count for simulation 
++      ar &  m_dtfixed ;           // fixed time increment 
++      ar &  m_time ;              // current time 
++      ar &  m_deltatime ;         // variable time increment 
++      ar &  m_deltatimemultlb ;
++      ar &  m_deltatimemultub ;
++      ar &  m_dtmax ;             // maximum allowable time increment 
++      ar &  m_stoptime ;          // end time for simulation 
++
++      // OMP hack 
++      #if _OPENMP
++         Index_t numthreads = omp_get_max_threads();
++      #else
++         Index_t numthreads = 1;
++      #endif
++
++      if (numthreads > 1) {
++         if(Archive::is_loading::value){
++            m_nodeElemStart = new Index_t[m_numNode+1];
++         }
++         ar & boost::serialization::make_array <Index_t> (m_nodeElemStart, m_numNode+1);
++
++         if(Archive::is_loading::value){
++            m_nodeElemCornerList = new Index_t[m_nodeElemStart[m_numNode]];
++         }
++         ar & boost::serialization::make_array <Index_t> (m_nodeElemCornerList, m_nodeElemStart[m_numNode]);
++      } else {
++         m_nodeElemStart = NULL;
++         m_nodeElemCornerList = NULL;
++      }
++
++      // Used in setup
++      ar & m_rowMin;
++      ar & m_rowMax;
++      ar & m_colMin;
++      ar & m_colMax;
++      ar & m_planeMin;
++      ar & m_planeMax; 
++
++     #if USE_MPI   
++     // account for face communication 
++     Index_t comBufSize =
++       (m_rowMin + m_rowMax + m_colMin + m_colMax + m_planeMin + m_planeMax) *
++       m_maxPlaneSize * MAX_FIELDS_PER_MPI_COMM ;
++
++     // account for edge communication 
++     comBufSize +=
++       ((m_rowMin & m_colMin) + (m_rowMin & m_planeMin) + (m_colMin & m_planeMin) +
++        (m_rowMax & m_colMax) + (m_rowMax & m_planeMax) + (m_colMax & m_planeMax) +
++        (m_rowMax & m_colMin) + (m_rowMin & m_planeMax) + (m_colMin & m_planeMax) +
++        (m_rowMin & m_colMax) + (m_rowMax & m_planeMin) + (m_colMax & m_planeMin)) *
++       m_maxEdgeSize * MAX_FIELDS_PER_MPI_COMM ;
++
++     // account for corner communication 
++     // factor of 16 is so each buffer has its own cache line 
++     comBufSize += ((m_rowMin & m_colMin & m_planeMin) +
++          (m_rowMin & m_colMin & m_planeMax) +
++          (m_rowMin & m_colMax & m_planeMin) +
++          (m_rowMin & m_colMax & m_planeMax) +
++          (m_rowMax & m_colMin & m_planeMin) +
++          (m_rowMax & m_colMin & m_planeMax) +
++          (m_rowMax & m_colMax & m_planeMin) +
++          (m_rowMax & m_colMax & m_planeMax)) * CACHE_COHERENCE_PAD_REAL ;
++
++
++      // Communication Work space 
++      if(Archive::is_loading::value){
++         commDataSend = new Real_t[comBufSize];
++         commDataRecv = new Real_t[comBufSize];
++      }
++      ar & boost::serialization::make_array <Real_t> (commDataRecv,comBufSize);
++      ar & boost::serialization::make_array <Real_t> (commDataSend,comBufSize);
++
++      #endif
++
++      //Check de/serialization
++      // if(Archive::is_loading::value){
++      //    std::cout << "-------------------------\n";
++      //    std::cout << "Deserialization finished.\n";
++      //    std::cout << "-------------------------\n";
++      // }
++      // else {
++      //    std::cout << "-------------------------\n";
++      //    std::cout << "Serialization finished.\n";
++      //    std::cout << "-------------------------\n";
++      // }
++   }
++
+    //
+    // IMPLEMENTATION
+    //
 ```
