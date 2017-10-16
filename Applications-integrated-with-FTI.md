@@ -949,7 +949,7 @@ Livermore Unstructured Lagrangian Explicit Shock Hydrodynamics (LULESH)
   
 ### File changes
 
-In order to perform the cast from an C++ object to a char buffer, BOOST serialization was used. Three files were modified to port FTI: `lulesh.cc`, `lulesh.h` and `lulesh-comm.cc`. The modifications to the first two files are shown here. The modifications to the third file were barely the replacement of `MPI_COMM_WORLD` to `FTI_COMM_WORLD` and are not listed here.  
+In order to perform the cast from a C++ object to a char buffer, BOOST serialization was used. Three files were modified to port FTI: `lulesh.cc`, `lulesh.h` and `lulesh-comm.cc`. The modifications to the first two files are shown here. The modifications to the third file were barely the replacements of `MPI_COMM_WORLD` by `FTI_COMM_WORLD` and are not listed here.  
   
 ```diff
 diff --git a/LULESH/lulesh.cc b/FTI_LULESH/lulesh.cc
