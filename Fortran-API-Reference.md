@@ -42,15 +42,15 @@ The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic 
 ```fortran
 FTI_Init ( config_file, global_comm, err )
 ```
-**INPUT**
+**ARGUMENTS**
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>character (len=*)</b> :: config_file</code>    | Path to the config file                  |
-| <code><b>integer</b> :: global_comm  | MPI communicator used for the execution  |
-| <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
+| [IN] <code><b>character (len=*)</b> :: config_file</code>    | Path to the config file                  |
+| [IN/OUT] <code><b>integer</b> :: global_comm  | MPI communicator used for the execution  |
+| [OUT] <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
