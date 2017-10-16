@@ -1,7 +1,8 @@
 # List of applications integrated with FTI
-[CoMD](Aplications-integrated-with-FTI#CoMD)  
-[CoSP2](Aplications-integrated-with-FTI#CoSP2)
-[LULESH](Aplications-integrated-with-FTI#LULESH)
+[CoMD](Applications-integrated-with-FTI#CoMD)  
+[CoSP2](Applications-integrated-with-FTI#CoSP2)  
+[LULESH](Applications-integrated-with-FTI#lulesh)  
+
 ## CoMD 
 [:arrow_up: Top](Applications-integrated-with-FTI)  
 Classical molecular dynamics proxy application.
