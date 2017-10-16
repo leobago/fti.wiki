@@ -1,7 +1,7 @@
 # List of applications integrated with FTI
 [CoMD](Aplications-integrated-with-FTI#CoMD)  
 [CoSP2](Aplications-integrated-with-FTI#CoSP2)  
-[LULESH](Aplications-integrated-with-FTI#LULESH)  
+[LULESH](Aplications-integrated-with-FTI#lulesh)  
 
 ## CoMD 
 [:arrow_up: Top](Applications-integrated-with-FTI)  
