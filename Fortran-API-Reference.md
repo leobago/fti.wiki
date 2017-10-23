@@ -97,7 +97,7 @@ FTI_InitType ( type_F, size_F, err )
 
 **ERROR HANDLING**
 
-| ierr             |       Reason                          |
+| err             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
 | <code><b>FTI_NSCS</b></code>  | No Success   |
