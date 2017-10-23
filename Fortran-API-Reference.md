@@ -91,9 +91,9 @@ FTI_InitType ( type_F, size_F, err )
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>type(FTI_type), intent(OUT)</b> :: type_F</code>    | The data type to be initialized    |
-| <code><b>integer, intent(IN)</b> :: size_F</code>  | The size of the data type to be initialized  |
-| <code><b>integer, intent(OUT)</b> :: err</code>  | Token for FTI error code.  |
+| <code><b>type(FTI_type)</b> :: type_F</code>    | The data type to be initialized    |
+| <code><b>integer</b> :: size_F</code>  | The size of the data type to be initialized  |
+| <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
 
 **OUTPUT**
 
@@ -108,7 +108,31 @@ This function initializes a data type. A variable’s type which isn’t defined
 **EXAMPLE**
 
 ```fortran
-EXAMPLE
+!...
+
+type polar
+    real :: radius
+    real :: phi
+end type
+
+type(FTI_Type)              :: FTI_Polar
+
+type(polar), target         :: choord
+type(polar), pointer        :: choord_ptr
+type(c_ptr)                 :: choord_c_ptr
+
+choord_ptr => choord
+choord_c_ptr = c_loc(choord) 
+
+! ...
+
+call FTI_InitType(FTI_Polar, int(sizeof(choord),4), ierr)
+
+!> PROTECT DATA
+call FTI_Protect(0, choord_c_ptr, 1, FTI_Polar, ierr)
+
+! ...
+
 ```
 ---------------------------------
 
