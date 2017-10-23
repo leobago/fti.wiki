@@ -66,8 +66,8 @@ File: src-mpi/parallel.c
 66: #ifdef DO_MPI
 67:    MPI_Init(argc, argv);
 68:    FTI_Init("config.fti", MPI_COMM_WORLD);
-69:    MPI_Comm_rank(MPI_COMM_WORLD, &myRank);
-70:    MPI_Comm_size(MPI_COMM_WORLD, &nRanks);
+69:    MPI_Comm_rank(FTI_COMM_WORLD, &myRank);
+70:    MPI_Comm_size(FTI_COMM_WORLD, &nRanks);
 71: #endif
 72: }
 73: 
@@ -512,8 +512,8 @@ File: src-mpi/parallel.c
 72: #ifdef DO_MPI
 73:    MPI_Init(argc, argv);
 74:    FTI_Init("config.fti", MPI_COMM_WORLD);
-75:    MPI_Comm_rank(MPI_COMM_WORLD, &myRank);
-76:    MPI_Comm_size(MPI_COMM_WORLD, &nRanks);
+75:    MPI_Comm_rank(FTI_COMM_WORLD, &myRank);
+76:    MPI_Comm_size(FTI_COMM_WORLD, &nRanks);
 77: 
 78:    requestList = (MPI_Request*) malloc(nRanks*sizeof(MPI_Request));
 79:    rUsed = (int*) malloc(nRanks*sizeof(int));
