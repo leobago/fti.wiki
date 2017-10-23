@@ -128,11 +128,7 @@ choord_c_ptr = c_loc(choord)
 
 call FTI_InitType(FTI_Polar, int(sizeof(choord),4), ierr)
 
-!> PROTECT DATA
-call FTI_Protect(0, choord_c_ptr, 1, FTI_Polar, ierr)
-
 ! ...
-
 ```
 ---------------------------------
 
