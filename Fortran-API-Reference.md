@@ -52,7 +52,7 @@ FTI_Init ( config_file, global_comm, err )
 
 **ERROR HANDLING**
 
-| Value             |       Reason                          |
+| ierr             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
 | <code><b>FTI_NSCS</b></code>  | No Success   |
@@ -87,23 +87,24 @@ call MPI_Comm_rank(FTI_comm_world, rank, err)
 FTI_InitType ( type_F, size_F, err )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>type(FTI_type)</b> :: type_F</code>    | The data type to be initialized    |
-| <code><b>integer</b> :: size_F</code>  | The size of the data type to be initialized  |
-| <code><b>integer</b> :: err</code>  | Token for FTI error code.  |
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>type(FTI_type)</b> :: type_F</code>  | IN | The data type to be initialized    |
+| <code><b>integer</b> :: size_F</code>  | IN | The size of the data type to be initialized  |
+| <code><b>integer</b> :: err</code>  | OUT | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
-| Value             |       Reason                          |
+| ierr             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
+| <code><b>FTI_NSCS</b></code>  | No Success   |
 
 **DESCRIPTION**
 
-This function initializes a data type. A variable’s type which isn’t defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)) should be added using this function before adding this variable to protected variables.
+This function initializes a data type. A variable’s type which is not an intrinsic Fortran data-type must be added using this function *before* adding this variable to the protected variables.
 
 **EXAMPLE**
 
