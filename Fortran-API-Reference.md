@@ -4,6 +4,7 @@
 [FTI_InitType](Fortran-API-Reference#fti_inittype)   
 [FTI_Protect](Fortran-API-Reference#fti_protect)   
 [FTI_Checkpoint](Fortran-API-Reference#fti_checkpoint)   
+[FTI_GetStoredSize](Fortran-API-Reference#fti_getstoredsize)   
 [FTI_Realloc](Fortran-API-Reference#fti_realloc)   
 [FTI_Status](Fortran-API-Reference#fti_status)  
 [FTI_Recover](Fortran-API-Reference#fti_recover)   
@@ -302,6 +303,110 @@ The handling is identical to the C case, except that in Fortran it is a *subrout
 
 !> LEVEL 2 CHECKPOINT, ID = 1
 call FTI_Checkpoint(1, 2, err) 
+
+! ...
+```
+---------------------------------
+
+### FTI_GetStoredSize
+
+[:arrow_up: Top](fortran-api-reference)
+
+> * Delivers the variable size in Bytes of a protected variable. The returned size is consistent to the FTI state, i.e. it might differ to the current variable size in the execution. 
+
+**DEFINITION**
+
+```fortran
+subroutine FTI_GetStoredSize ( id_F, size_F )
+```
+
+**ARGUMENTS**
+
+
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id_F</code>  | IN | Unique variable ID  |
+| <code><b>integer</b> size_F</code> | OUT | Size of protected variable |
+
+**ERROR HANDLING**
+
+| size             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>\> 0</b></code>    | Success   |
+| <code><b>0</b></code>    | No size saved  |
+
+**DESCRIPTION**
+
+This function returns size of variable of given ID that is saved in metadata.
+This may be different from size of variable that is in the program. If this
+function is called when recovery it returns size from metadata file, if it's
+called after checkpoint it returns size saved in temporary metadata. If there
+is no size saved in metadata it returns 0.
+  
+Needed to manually re-allocate memory during restart. May be used instead of [FTI_Realloc](Fortran-API-Reference#fti_realloc).
+
+**EXAMPLE**
+
+```fortran
+! ...
+
+integer, parameter       :: N1=128*1024*25  !> 25 MB / Process
+integer, parameter       :: N2=128*1024*50  !> 50 MB / Process
+integer                  :: varSizeMeta
+integer, target          :: FTI_COMM_WORLD
+integer                  :: ierr, status
+
+real(dp), dimension(:), pointer :: arr
+real(dp), dimension(:), pointer :: tmp
+
+allocate(arr(N1))
+
+!> INITIALIZE MPI AND FTI    
+call MPI_Init(ierr)
+FTI_COMM_WORLD = MPI_COMM_WORLD
+call FTI_Init('config.fti', FTI_COMM_WORLD, ierr)
+
+!> PROTECT DATA AND ITS SHAPE
+call FTI_Protect(0, arr, ierr)
+
+call FTI_Status(status)
+
+!> EXECUTE ON RESTART
+if ( status .eq. 1 ) then
+    !> REALLOCATE TO SIZE AT CHECKPOINT
+    call FTI_GetStoredSize(0, varSizeMeta)
+    if(varSizeMeta .ne. sizeof(arr)) then
+        deallocate(arr)
+        allocate(arr(varSizeMeta))
+        call FTI_Protect(0, arr, ierr) ! necessary to pass new address
+    end if
+    call MPI_Barrier(FTI_COMM_WORLD, ierr)
+    call FTI_recover(ierr)
+
+	! ...
+
+end if
+
+! ...
+
+!> FIRST CHECKPOINT
+call FTI_Checkpoint(1, 1, ierr)
+
+! ...
+
+!> CHANGE ARRAY DIMENSION
+allocate(tmp(N2))
+tmp(1:N11) = arr
+deallocate(arr)
+arr => tmp
+
+!> TELL FTI ABOUT THE NEW DIMENSION
+call FTI_Protect(0, arr, ierr)
+
+! ...
+
+!> SECOND CHECKPOINT
+call FTI_Checkpoint(2,1, ierr)
 
 ! ...
 ```
