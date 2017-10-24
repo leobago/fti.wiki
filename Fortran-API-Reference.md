@@ -26,6 +26,7 @@ The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic 
 `FTI_DONE` : 1  
 `FTI_SCES` : 0  
 `FTI_NSCS` : -1  
+`FTI_NREC` : -2
 
 ---------------------------------
 
@@ -405,24 +406,24 @@ see example of [FTI_Status](Fortran-API-Reference#fti_status).
 **DEFINITION**
 
 ```fortran
-FTI_Snapshot ( err )
+subroutine FTI_Snapshot ( err )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>integer, intent(OUT)</b> :: err</code>    | Token for FTI error code.  |
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> err</code> | OUT | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Successfull call (without checkpointing) or if recovery successful |
 | <code><b>FTI_NSCS</b></code>    | Failure of `FTI_Checkpoint` |
 | <code><b>FTI_DONE</b></code>    | Success of `FTI_Checkpoint` |
-| <code><b>exit(1)</b></code>     | Failure on recovery |
+| <code><b>FTI_NREC</b></code>    | Failure on recovery |
 
 **DESCRIPTION**
 
@@ -434,7 +435,28 @@ initialization of protected variables.
 **EXAMPLE**
 
 ```fortran
-EXAMPLE
+! ...
+
+ptriter => iter
+call FTI_Protect(0, ptriter, err)
+call FTI_Protect(2, g, err)
+call FTI_Protect(1, h, err)
+
+do iter = 1, ITER_TIMES
+
+  call FTI_Snapshot(err)
+
+  call doWork(nbProcs, rank, g, h, localerror)
+
+  ! ...
+
+enddo
+
+if ( rank == 0 ) then
+  print '("Execution finished in ",F9.0," seconds.")', MPI_Wtime() - wtime
+endif
+
+! ...
 ```
 ---------------------------------
 
@@ -449,22 +471,22 @@ EXAMPLE
 **DEFINITION**
 
 ```fortran
-FTI_Finalize ( err )
+subroutine FTI_Finalize ( err )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>integer, intent(OUT)</b> :: err</code>    | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | For application process |
-| <code><b>exit(0)</b></code>     | For FTI process |
+| <code><b>exit(0)</b></code>     | For FTI process (only if head == 1) |
 
 **DESCRIPTION**
 
@@ -476,5 +498,13 @@ called before `MPI_Finalize()`.
 **EXAMPLE**
 
 ```fortran
-EXAMPLE
+! ...
+
+deallocate(h)
+deallocate(g)
+
+call FTI_Finalize(err)
+call MPI_Finalize(err)
+
+! ...
 ```
