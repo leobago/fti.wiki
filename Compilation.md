@@ -25,9 +25,9 @@ FTI uses Cmake to configure the installation. The recommended way to perform the
 
 **Cray** For Cray systems, make sure that the modules craype/* and PrgEnv* are loaded (if available). The configuration should be done as:   
 
-    export CRAY_CPU_TARGET = x86 -64
-    export CRAYPE_LINK_TYPE = dynamic
-    cmake -DCMAKE_INSTALL_PREFIX:PATH =/install/here/fti -DCMAKE_SYSTEM_NAME = CrayLinuxEnvironment ..
+    export CRAY_CPU_TARGET=x86-64
+    export CRAYPE_LINK_TYPE=dynamic
+    cmake -DCMAKE_INSTALL_PREFIX:PATH=/install/here/fti -DCMAKE_SYSTEM_NAME=CrayLinuxEnvironment ..
     make all install
 
 > Notice: MODIFY x86-64 IF YOU ARE USING A DIFFERENT ARCHITECTURE. ALSO, THE OPTION `CMAKE_SYSTEM_NAME=CrayLinuxEnvironment` IS AVAILABLE ONLY FOR CMAKE VERSIONS 3.5.2 AND ABOVE.
