@@ -188,7 +188,7 @@ FTI_Protect(2, B, 20, FTI_SFLT);
 
 [:arrow_up: Top](api-reference)  
 
-> * BRIEF.
+> * Returns size saved in metadata of variable
 
 **DEFINITION**  
   
@@ -212,12 +212,49 @@ long FTI_GetStoredSize ( int id )
 
 **DESCRIPTION**  
   
-DESCRIPTION  
+This function returns size of variable of given ID that is saved in metadata.
+This may be different from size of variable that is in the program. If this
+function is called when recovery it returns size from metadata file, if it's
+called after checkpoint it returns size saved in temporary metadata. If there
+is no size saved in metadata it returns 0.  
   
 **EXAMPLE**
   
 ```C
-EXAMPLE
+...
+long* array = calloc(arraySize, sizeof(long));
+FTI_Protect(1, array, arraySize, FTI_LONG);
+if (FTI_Status() != 0) {
+    long arraySizeInBytes = FTI_GetStoredSize(1);
+    if (arraySizeInBytes == 0) {
+            printf("No stored size in metadata!\n");
+            return GETSTOREDSIZE_FAILED;
+    }
+    array = realloc(array, arraySizeInBytes);
+    int res = FTI_Recover();
+    if (res != 0) {
+        printf("Recovery failed!\n");
+        return RECOVERY_FAILED;
+    }
+    //update arraySize
+    arraySize = arraySizeInBytes / sizeof(long);
+}
+for (i = 0; i < max; i++) {
+    if (i % CKTP_STEP) {
+        //update FTI array size information
+        FTI_Protect(1, array, arraySize, FTI_LONG);
+        int res = FTI_Checkpoint((i % CKTP_STEP) + 1, 1);
+        if (res != FTI_DONE) {
+            printf("Checkpoint failed!.\n");
+            return CHECKPOINT_FAILED;
+        }
+    }
+    ...
+    //add element to array
+    arraySize += 1;
+    array = realloc(array, arraySize * sizeof(long));
+}
+...
 ```
 ---------------------------------
 
@@ -225,7 +262,7 @@ EXAMPLE
 
 [:arrow_up: Top](api-reference)  
 
-> * BRIEF.
+> Reallocates dataset to last checkpoint size.
 
 **DEFINITION**  
   
@@ -250,12 +287,46 @@ void* FTI_Realloc ( int id, void* ptr )
 
 **DESCRIPTION**  
   
-DESCRIPTION 
+This function loads the checkpoint data size from the metadata
+file, reallocates memory at given pointer and updates data size information. 
   
 **EXAMPLE**
   
 ```C
-EXAMPLE
+...
+FTI_Protect(1, &arraySize, 1, FTI_INTG);
+long* array = calloc(arraySize, sizeof(long));
+FTI_Protect(2, array, arraySize, FTI_LONG);
+if (FTI_Status() != 0) {
+    array = FTI_Realloc(2, array);
+    if (array == NULL) {
+            printf("Reallocation failed!\n");
+            return REALLOC_FAILED;
+    }
+
+    int res = FTI_Recover();
+    if (res != 0) {
+        printf("Recovery failed!\n");
+        return RECOVERY_FAILED;
+    }
+}
+for (i = 0; i < max; i++) {
+    if (i % CKTP_STEP) {
+        //update FTI array size information
+        FTI_Protect(2, array, arraySize, FTI_LONG);
+        int res = FTI_Checkpoint((i % CKTP_STEP) + 1, 1);
+        if (res != FTI_DONE) {
+            printf("Checkpoint failed!.\n");
+            return CHECKPOINT_FAILED;
+        }
+    }
+    ...
+    //add element to array
+    arraySize += 1;
+    array = realloc(array, arraySize * sizeof(long));
+}
+...
+
 ```
 ---------------------------------
 
