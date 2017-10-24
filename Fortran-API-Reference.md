@@ -330,9 +330,9 @@ subroutine FTI_Status ( status )
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
-| <pre><code>0</code></pre>    | No checkpoints taken yet or recovered successfully |
-| <pre><code>1</code></pre>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   |
-| <pre><code>2</code></pre>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  |
+| <code>0</code>    | No checkpoints taken yet or recovered successfully |
+| <code>1</code>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   |
+| <code>2</code>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  |
 
 **DESCRIPTION**
 
