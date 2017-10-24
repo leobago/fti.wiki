@@ -40,7 +40,7 @@ The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic 
 
 **DEFINITION**
 ```fortran
-FTI_Init ( config_file, global_comm, err )
+subroutine FTI_Init ( config_file, global_comm, err )
 ```
 **ARGUMENTS**
 
@@ -84,7 +84,7 @@ call MPI_Comm_rank(FTI_comm_world, rank, err)
 
 **DEFINITION**
 ```fortran
-FTI_InitType ( type_F, size_F, err )
+subroutine FTI_InitType ( type_F, size_F, err )
 ```
 
 **ARGUMENTS**
@@ -146,8 +146,8 @@ One may be used for intrinsic Fortran types and the other must be used for deriv
 **DEFINITION**
 
 ```fortran
-FTI_Protect ( id, data, err ) !> For intrinsic data-types
-FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived data-types
+subroutine FTI_Protect ( id, data, err ) !> For intrinsic data-types
+subroutine FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived data-types
 ```
 
 **ARGUMENTS (intrinsic types)**
@@ -269,7 +269,7 @@ call FTI_Protect(1, shape, ierr)
 **DEFINITION**
 
 ```fortran
-FTI_Checkpoint ( id_F, level, err )
+subroutine FTI_Checkpoint ( id_F, level, err )
 ```
 
 **ARGUMENTS**
