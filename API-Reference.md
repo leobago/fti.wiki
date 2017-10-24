@@ -3,6 +3,8 @@
 [FTI_Init](API-Reference#fti_init)   
 [FTI_InitType](API-Reference#fti_inittype)   
 [FTI_Protect](API-Reference#fti_protect)   
+[FTI_GetStoredSize](API-Reference#fti_getstoredsize)   
+[FTI_Realloc](API-Reference#fti_realloc)   
 [FTI_Checkpoint](API-Reference#fti_checkpoint)   
 [FTI_Status](API-Reference#fti_status)  
 [FTI_Recover](API-Reference#fti_recover)   
@@ -179,6 +181,152 @@ FTI_Protect(2, B, 10, FTI_SFLT );
 B = realloc(B, sizeof(float) * 20) ;
 // updating B size in protected list
 FTI_Protect(2, B, 20, FTI_SFLT);
+```
+---------------------------------
+
+### FTI_GetStoredSize  
+
+[:arrow_up: Top](api-reference)  
+
+> * Returns size saved in metadata of variable
+
+**DEFINITION**  
+  
+```C
+long FTI_GetStoredSize ( int id )
+```
+  
+**INPUT**    
+
+  
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | ID of the variable to get size from metadata    | 
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>long</b></code>    | Size of a variable on success      | 
+| <code><b>0</b></code>    | Failure      | 
+
+**DESCRIPTION**  
+  
+This function returns size of variable of given ID that is saved in metadata.
+This may be different from size of variable that is in the program. If this
+function is called when recovery it returns size from metadata file, if it's
+called after checkpoint it returns size saved in temporary metadata. If there
+is no size saved in metadata it returns 0.  
+  
+**EXAMPLE**
+  
+```C
+...
+long* array = calloc(arraySize, sizeof(long));
+FTI_Protect(1, array, arraySize, FTI_LONG);
+if (FTI_Status() != 0) {
+    long arraySizeInBytes = FTI_GetStoredSize(1);
+    if (arraySizeInBytes == 0) {
+            printf("No stored size in metadata!\n");
+            return GETSTOREDSIZE_FAILED;
+    }
+    array = realloc(array, arraySizeInBytes);
+    int res = FTI_Recover();
+    if (res != 0) {
+        printf("Recovery failed!\n");
+        return RECOVERY_FAILED;
+    }
+    //update arraySize
+    arraySize = arraySizeInBytes / sizeof(long);
+}
+for (i = 0; i < max; i++) {
+    if (i % CKTP_STEP) {
+        //update FTI array size information
+        FTI_Protect(1, array, arraySize, FTI_LONG);
+        int res = FTI_Checkpoint((i % CKTP_STEP) + 1, 1);
+        if (res != FTI_DONE) {
+            printf("Checkpoint failed!.\n");
+            return CHECKPOINT_FAILED;
+        }
+    }
+    ...
+    //add element to array
+    arraySize += 1;
+    array = realloc(array, arraySize * sizeof(long));
+}
+...
+```
+---------------------------------
+
+### FTI_Realloc  
+
+[:arrow_up: Top](api-reference)  
+
+> Reallocates dataset to last checkpoint size.
+
+**DEFINITION**  
+  
+```C
+void* FTI_Realloc ( int id, void* ptr )
+```
+  
+**INPUT**    
+
+  
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | ID of the variable to reallocate memory   | 
+| <code><b>void *</b> ptr</code>  | Pointer to memory address of variable  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>void* </b></code>    | Pointer to realocated data on success          | 
+| <code><b>NULL</b></code>    | Failure   | 
+
+**DESCRIPTION**  
+  
+This function loads the checkpoint data size from the metadata
+file, reallocates memory at given pointer and updates data size information. 
+  
+**EXAMPLE**
+  
+```C
+...
+FTI_Protect(1, &arraySize, 1, FTI_INTG);
+long* array = calloc(arraySize, sizeof(long));
+FTI_Protect(2, array, arraySize, FTI_LONG);
+if (FTI_Status() != 0) {
+    array = FTI_Realloc(2, array);
+    if (array == NULL) {
+            printf("Reallocation failed!\n");
+            return REALLOC_FAILED;
+    }
+
+    int res = FTI_Recover();
+    if (res != 0) {
+        printf("Recovery failed!\n");
+        return RECOVERY_FAILED;
+    }
+}
+for (i = 0; i < max; i++) {
+    if (i % CKTP_STEP) {
+        //update FTI array size information
+        FTI_Protect(2, array, arraySize, FTI_LONG);
+        int res = FTI_Checkpoint((i % CKTP_STEP) + 1, 1);
+        if (res != FTI_DONE) {
+            printf("Checkpoint failed!.\n");
+            return CHECKPOINT_FAILED;
+        }
+    }
+    ...
+    //add element to array
+    arraySize += 1;
+    array = realloc(array, arraySize * sizeof(long));
+}
+...
+
 ```
 ---------------------------------
 
