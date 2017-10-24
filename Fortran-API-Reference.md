@@ -168,26 +168,95 @@ FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived data-types
 | <code><b>tape(FTI_Type)</b> type_F</code>  | IN | FTI_Type of Derived data-type.  |
 | <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
-| Value             |       Reason                          |
+| err             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
-| <code><b>exit(1)</b></code>    | Number of protected variables is \> `FTI_BUFS`   |
+| <code><b>FTI_NSCS</b></code>    | Number of protected variables is \> `FTI_BUFS`   |
 
 **DESCRIPTION**
 
-This function should be used to add data structure to the list of protected
+This function should be used to add data structures to the list of protected
 variables. This list of structures is the data that will be stored during a
-checkpoint and loaded during a recovery. It resets the dataset with given
-id if it was already previously registered. When size of a variable changes
-during execution it should be updated using this function before next check-
-point to properly store data.
+checkpoint and loaded during a recovery. When the size of a variable changes
+during execution, a subsequent call to `FTI_Protect`, updates the size for the protected variable. The call is necessary to communicate the change in size to FTI. 
 
 **EXAMPLE**
 
+For Fortran intrinsic data-types:
 ```fortran
-EXAMPLE
+! ...
+
+integer, target :: nbProcs, iter, row, col, err, FTI_comm_world
+integer, pointer  :: ptriter
+real(8), pointer :: g(:,:)
+
+call MPI_Init(err)
+FTI_comm_world = MPI_COMM_WORLD
+call FTI_Init('config.fti', FTI_comm_world, err) ! modifies FTI_comm_world
+call MPI_Comm_size(FTI_comm_world, nbProcs, err)
+
+row = sqrt((MEM_MB * 1024.0 * 512.0 * nbProcs)/8)
+
+col = (row / nbProcs)+3
+
+allocate( g(row, col) )
+allocate( h(row, col) )
+
+! INIT DATA ...
+
+ptriter => iter
+call FTI_Protect(0, ptriter, err)
+call FTI_Protect(2, g, err)
+
+! ...
+```
+  
+For derived data-types
+```fortran
+! ...
+
+use iso_c_binding
+
+type polar
+    real :: radius
+    real :: phi
+end type
+
+type(FTI_Type)              :: FTI_Polar
+integer(4), parameter       :: N=128*1024*25  !> 25 MB / Process
+integer(4), parameter       :: N1 = 128       
+integer(4), parameter       :: N2 = 1024
+integer(4), parameter       :: N3 = 25
+integer, target             :: FTI_COMM_WORLD
+integer                     :: ierr, status
+
+type(polar), dimension(:,:,:), pointer :: arr
+type(c_ptr)                            :: arr_c_ptr
+integer(4), dimension(:), pointer      :: shape
+
+allocate(arr(N1,N2,N3))
+allocate(shape(3))
+
+shape = (/ N1, N2, N3 /)
+arr_c_ptr = c_loc( arr( & 
+    lbound(arr,1), &
+    lbound(arr,2), &
+    lbound(arr,3)))
+
+!> INITIALIZE MPI AND FTI    
+call MPI_Init(ierr)
+FTI_COMM_WORLD = MPI_COMM_WORLD
+call FTI_Init('config.fti', FTI_COMM_WORLD, ierr)
+
+call FTI_InitType(FTI_Polar, int(2*sizeof(1.0),4), ierr)
+
+!> PROTECT DATA AND ITS SHAPE
+call FTI_Protect(0, arr_c_ptr, size(arr), FTI_Polar, ierr)
+call FTI_Protect(1, shape, ierr)
+
+! ...
 ```
 ---------------------------------
 
