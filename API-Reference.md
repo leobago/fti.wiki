@@ -3,6 +3,8 @@
 [FTI_Init](API-Reference#fti_init)   
 [FTI_InitType](API-Reference#fti_inittype)   
 [FTI_Protect](API-Reference#fti_protect)   
+[FTI_GetStoredSize](API-Reference#fti_getstoredsize)   
+[FTI_Realloc](API-Reference#fti_realloc)   
 [FTI_Checkpoint](API-Reference#fti_checkpoint)   
 [FTI_Status](API-Reference#fti_status)  
 [FTI_Recover](API-Reference#fti_recover)   
@@ -179,6 +181,80 @@ FTI_Protect(2, B, 10, FTI_SFLT );
 B = realloc(B, sizeof(float) * 20) ;
 // updating B size in protected list
 FTI_Protect(2, B, 20, FTI_SFLT);
+```
+---------------------------------
+
+### FTI_GetStoredSize  
+
+[:arrow_up: Top](api-reference)  
+
+> * BRIEF.
+
+**DEFINITION**  
+  
+```C
+long FTI_GetStoredSize ( int id )
+```
+  
+**INPUT**    
+
+  
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | ID of the variable to get size from metadata    | 
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>long</b></code>    | Size of a variable on success      | 
+| <code><b>0</b></code>    | Failure      | 
+
+**DESCRIPTION**  
+  
+DESCRIPTION  
+  
+**EXAMPLE**
+  
+```C
+EXAMPLE
+```
+---------------------------------
+
+### FTI_Realloc  
+
+[:arrow_up: Top](api-reference)  
+
+> * BRIEF.
+
+**DEFINITION**  
+  
+```C
+void* FTI_Realloc ( int id, void* ptr )
+```
+  
+**INPUT**    
+
+  
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | ID of the variable to reallocate memory   | 
+| <code><b>void *</b> ptr</code>  | Pointer to memory address of variable  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>void* </b></code>    | Pointer to realocated data on success          | 
+| <code><b>NULL</b></code>    | Failure   | 
+
+**DESCRIPTION**  
+  
+DESCRIPTION 
+  
+**EXAMPLE**
+  
+```C
+EXAMPLE
 ```
 ---------------------------------
 
