@@ -147,7 +147,7 @@ One may be used for intrinsic Fortran types and the other must be used for deriv
 
 ```fortran
 FTI_Protect ( id, data, err ) !> For intrinsic data-types
-FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For intrinsic data-types
+FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived data-types
 ```
 
 **ARGUMENTS (intrinsic types)**
@@ -155,7 +155,7 @@ FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For intrinsic data-types
 | Variable             | |       What for?                          |
 | -------------------- | -- | ---------------------------------------- |
 | <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
-| *any Fortran type, pointer* data  | IN | Pointer to memory address of variable  |
+| <code><b>any Fortran type, pointer</b> data</code>  | IN | Pointer to memory address of variable  |
 | <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
 **ARGUMENTS (derived types)**
