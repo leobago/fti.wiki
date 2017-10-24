@@ -225,16 +225,16 @@ type polar
 end type
 
 type(FTI_Type)              :: FTI_Polar
-integer(4), parameter       :: N=128*1024*25  !> 25 MB / Process
-integer(4), parameter       :: N1 = 128       
-integer(4), parameter       :: N2 = 1024
-integer(4), parameter       :: N3 = 25
+integer, parameter       :: N=128*1024*25  !> 25 MB / Process
+integer, parameter       :: N1 = 128       
+integer, parameter       :: N2 = 1024
+integer, parameter       :: N3 = 25
 integer, target             :: FTI_COMM_WORLD
 integer                     :: ierr, status
 
 type(polar), dimension(:,:,:), pointer :: arr
 type(c_ptr)                            :: arr_c_ptr
-integer(4), dimension(:), pointer      :: shape
+integer, dimension(:), pointer      :: shape
 
 allocate(arr(N1,N2,N3))
 allocate(shape(3))
