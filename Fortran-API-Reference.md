@@ -91,9 +91,9 @@ FTI_InitType ( type_F, size_F, err )
 
 | Variable             |    |       What for?                          |
 | -------------------- | -- | ---------------------------------------- |
-| <code><b>type(FTI_type)</b> :: type_F</code>  | IN | The data type to be initialized    |
-| <code><b>integer</b> :: size_F</code>  | IN | The size of the data type to be initialized  |
-| <code><b>integer</b> :: err</code>  | OUT | Token for FTI error code.  |
+| <code><b>type(FTI_type)</b>  type_F</code>  | IN | The data type to be initialized    |
+| <code><b>integer</b> size_F</code>  | IN | The size of the data type to be initialized  |
+| <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
 **ERROR HANDLING**
 
@@ -139,19 +139,34 @@ call FTI_InitType(FTI_Polar, int(sizeof(choord),4), ierr)
 
 > * Stores metadata concerning the variable to protect.
 
+
+In the Fortran interface, `FTI_Protect` comes with two different function headers. 
+One may be used for intrinsic Fortran types and the other must be used for derived data-types.
+
 **DEFINITION**
 
 ```fortran
-FTI_Protect ( id, data, ierr )
+FTI_Protect ( id, data, err ) !> For intrinsic data-types
+FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For intrinsic data-types
 ```
 
-**INPUT**
+**ARGUMENTS (intrinsic types)**
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>type(FTI_type), intent(OUT)</b> :: id</code>    | Unique ID of the variable to protect    |
-| <code><b>type_fort , pointer</b> :: data</code>  | Pointer to memory address of variable  |
-| <code><b>integer, intent(OUT)</b> :: ierr</code>  | Token for FTI error code.  |
+| Variable             | |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
+| *any Fortran type, pointer* data  | IN | Pointer to memory address of variable  |
+| <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
+
+**ARGUMENTS (derived types)**
+
+| Variable             | |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
+| <code><b>type(c_ptr)</b> data_ptr</code>  | IN | Pointer to memory address of variable  |
+| <code><b>integer</b> count_F</code>  | IN | Number of elements.  |
+| <code><b>tape(FTI_Type)</b> type_F</code>  | IN | FTI_Type of Derived data-type.  |
+| <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
 **OUTPUT**
 
