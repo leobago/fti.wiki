@@ -36,6 +36,7 @@
 `FTI_DONE` : 1  
 `FTI_SCES` : 0  
 `FTI_NSCS` : -1  
+`FTI_NREC` : -2
 
 ---------------------------------
 
@@ -434,14 +435,13 @@ int FTI_Recover()
 
 **DESCRIPTION**  
  
-This function loads the checkpoint data from the checkpoint file and it up-
-dates some basic checkpoint information. It should be called after initial-
-ization of protected variables after a failure. If a variable changes it’s size
-during execution it must have the latest size before Recover. The easiest
-way to do so is to add size of variable as another variable to protected list,
-and then call Recover twice. First to recover size of variable. Second to
-recover variable’s data (after an update of protected list).  
-  
+This function loads the checkpoint data from the checkpoint file and it updates 
+some basic checkpoint information. It should be called after initialization of 
+protected variables after a failure. If a variable changes it’s size during execution 
+it must have the latest size before Recover. FTI provides the API functions
+ [FTI_GetStoredSize](API-Reference#fti_getstoredsize) and 
+[FTI_Realloc](API-Reference#fti_realloc) for this case.
+
 **EXAMPLE**
  
 Basic example:
@@ -451,21 +451,6 @@ if ( FTI_Status() == 1 ) {
 }
 ```  
   
-Example if a variable changes its size during execution:  
-```C
-int *A;
-int Asize ;
-.
-.
-.
-if ( FTI_Status() != 0 ) {
-    FTI_Recover(); // to recover size of variable
-    A = realloc( A, sizeof(int)*Asize ) ;
-    // updating protected list
-    FTI_Protect( 2, buf, Asize, FTI_INTG );
-    FTI_Recover(); // to recover variable A
-}
-```
 ---------------------------------
 
 ### FTI_Snapshot  
