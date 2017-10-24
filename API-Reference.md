@@ -202,6 +202,7 @@ long FTI_GetStoredSize ( int id )
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>int</b> id</code>    | ID of the variable to get size from metadata    | 
+
 **OUTPUT**  
 
 | Value             |       Reason                          |
