@@ -317,23 +317,22 @@ call FTI_Checkpoint(1, 2, err)
 **DEFINITION**
 
 ```fortran
-FTI_Status ( status )
+subroutine FTI_Status ( status )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
-
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>integer, intent(OUT)</b> :: status</code>    | Token for status flag.  |
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> status</code> | OUT | Token for status flag.  |
 
 **OUTPUT**
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
-| <pre><code><b>integer</b> 0</code></pre>    | No checkpoints taken yet or recovered successfully |
-| <pre><code><b>integer</b> 1</code></pre>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   |
-| <pre><code><b>integer</b> 2</code></pre>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  |
+| <pre><code>0</code></pre>    | No checkpoints taken yet or recovered successfully |
+| <pre><code>1</code></pre>    | At least one checkpoint is taken. If execution fails, the next start will be a restart   |
+| <pre><code>2</code></pre>    | The execution is a restart from checkpoint level L4 and `keep_last_checkpoint` was enabled during the last execution  |
 
 **DESCRIPTION**
 
@@ -342,7 +341,19 @@ This function returns the current status of the recovery flag.
 **EXAMPLE**
 
 ```fortran
-EXAMPLE
+call FTI_Status(status)
+
+!> EXECUTE ON RESTART
+if ( status .eq. 1 ) then
+    
+	! ...
+
+	call FTI_recover(ierr)
+
+	! ...
+
+end if
+
 ```
 ---------------------------------
 
@@ -355,17 +366,17 @@ EXAMPLE
 **DEFINITION**
 
 ```fortran
-FTI_Recover ( err )
+subroutine FTI_Recover ( err )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>integer, intent(OUT)</b> :: err</code>    | Token for FTI error code.  |
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> err</code> | OUT | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
@@ -376,23 +387,12 @@ FTI_Recover ( err )
 
 This function loads the checkpoint data from the checkpoint file and it up-
 dates some basic checkpoint information. It should be called after initial-
-ization of protected variables after a failure. If a variable changes it’s size
-during execution it must have the latest size before Recover. The easiest
-way to do so is to add size of variable as another variable to protected list,
-and then call Recover twice. First to recover size of variable. Second to
-recover variable’s data (after an update of protected list).
+ization of protected variables after a failure. see [FTI_Realloc](Fortran-API-Reference#fti_realloc) for the case that the variable size vary during execution. In that case `FTI_Realloc` has to be invoked before the call to `FTI_Recover` to prevent segmentation faults.
 
 **EXAMPLE**
 
-Basic example:
-```fortran
-EXAMPLE
-```
+see example of [FTI_Status](Fortran-API-Reference#fti_status).
 
-Example if a variable changes its size during execution:
-```fortran
-EXAMPLE
-```
 ---------------------------------
 
 ### FTI_Snapshot
