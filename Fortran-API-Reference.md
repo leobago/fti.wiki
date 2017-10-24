@@ -324,7 +324,7 @@ subroutine FTI_Realloc ( id, data_ptr, err ) !> For derived data-types
 | Variable             | |       What for?                          |
 | -------------------- | -- | ---------------------------------------- |
 | <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
-| <code><b>any Fortran type, pointer</b> data</code>  | IN/OUT | Pointer to memory address of variable  |
+| <code><b>Fortran type, pointer</b> data</code>  | IN/OUT | Pointer to memory address of variable  |
 | <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
 **ARGUMENTS (derived types)**
