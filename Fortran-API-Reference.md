@@ -225,10 +225,10 @@ type polar
 end type
 
 type(FTI_Type)              :: FTI_Polar
-integer, parameter       :: N=128*1024*25  !> 25 MB / Process
-integer, parameter       :: N1 = 128       
-integer, parameter       :: N2 = 1024
-integer, parameter       :: N3 = 25
+integer, parameter       	:: N=128*1024*25  !> 25 MB / Process
+integer, parameter       	:: N1 = 128       
+integer, parameter       	:: N2 = 1024
+integer, parameter       	:: N3 = 25
 integer, target             :: FTI_COMM_WORLD
 integer                     :: ierr, status
 
