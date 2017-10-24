@@ -272,18 +272,18 @@ call FTI_Protect(1, shape, ierr)
 FTI_Checkpoint ( id_F, level, err )
 ```
 
-**INPUT**
+**ARGUMENTS**
 
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>integer, intent(IN)</b> :: id_F</code>  | Unique checkpoint ID  |
-| <code><b>integer, intent(IN)</b> :: level</code> | Checkpoint level (1=L1, 2=L2, 3=L3, 4=L4) |
-| <code><b>integer, intent(OUT)</b> :: err</code>  | Token for FTI error code.  |
+| Variable             |    |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id_F</code>  | IN | Unique checkpoint ID  |
+| <code><b>integer</b> level</code> | IN | Checkpoint level (1=L1, 2=L2, 3=L3, 4=L4) |
+| <code><b>integer</b> err</code>   | OUT | Token for FTI error code.  |
 
-**OUTPUT**
+**ERROR HANDLING**
 
-| Value             |       Reason                          |
+| err             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_DONE</b></code>    | Success   |
 | <code><b>FTI_NSCS</b></code>    | Failure   |
@@ -292,12 +292,19 @@ FTI_Checkpoint ( id_F, level, err )
 
 This function is used to store current values of protected variables into a
 checkpoint file. Depending on the checkpoint level file is stored in local,
-partner node or global directory. Checkpoint’s id must be different from 0.
+partner node or global directory. **Checkpoint’s id must be different from 0**.
 
 **EXAMPLE**
 
+The handling is identical to the C case, except that in Fortran it is a *subroutine* and not a function, hence:  
+
 ```fortran
-EXAMPLE
+! ...
+
+!> LEVEL 2 CHECKPOINT, ID = 1
+call FTI_Checkpoint(1, 2, err) 
+
+! ...
 ```
 ---------------------------------
 
