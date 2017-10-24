@@ -4,6 +4,7 @@
 [FTI_InitType](Fortran-API-Reference#fti_inittype)   
 [FTI_Protect](Fortran-API-Reference#fti_protect)   
 [FTI_Checkpoint](Fortran-API-Reference#fti_checkpoint)   
+[FTI_Realloc](Fortran-API-Reference#fti_realloc)   
 [FTI_Status](Fortran-API-Reference#fti_status)  
 [FTI_Recover](Fortran-API-Reference#fti_recover)   
 [FTI_Snapshot](Fortran-API-Reference#fti_snapshot)   
