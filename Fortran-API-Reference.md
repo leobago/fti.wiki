@@ -156,7 +156,7 @@ subroutine FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived dat
 | Variable             | |       What for?                          |
 | -------------------- | -- | ---------------------------------------- |
 | <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
-| <code><b>any Fortran type, pointer</b> data</code>  | IN | Pointer to memory address of variable  |
+| <code><b>Fortran type, pointer</b> data</code>  | IN | Pointer to memory address of variable  |
 | <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
 
 **ARGUMENTS (derived types)**
