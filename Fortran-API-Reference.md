@@ -235,10 +235,8 @@ integer                     :: ierr, status
 
 type(polar), dimension(:,:,:), pointer :: arr
 type(c_ptr)                            :: arr_c_ptr
-integer, dimension(:), pointer      :: shape
 
 allocate(arr(N1,N2,N3))
-allocate(shape(3))
 
 shape = (/ N1, N2, N3 /)
 arr_c_ptr = c_loc( arr( & 
@@ -255,7 +253,6 @@ call FTI_InitType(FTI_Polar, int(2*sizeof(1.0),4), ierr)
 
 !> PROTECT DATA AND ITS SHAPE
 call FTI_Protect(0, arr_c_ptr, size(arr), FTI_Polar, ierr)
-call FTI_Protect(1, shape, ierr)
 
 ! ...
 ```
@@ -308,6 +305,217 @@ call FTI_Checkpoint(1, 2, err)
 ! ...
 ```
 ---------------------------------
+
+### FTI_Realloc
+
+[:arrow_up: Top](fortran-api-reference)
+
+> * Provides the reallocation of memory on FTI API side for protected variables upon a restart.
+
+**DEFINITION**
+
+```fortran
+subroutine FTI_Realloc ( id, data, err ) !> For intrinsic data-types
+subroutine FTI_Realloc ( id, data_ptr, err ) !> For derived data-types
+```
+
+**ARGUMENTS (intrinsic types)**
+
+| Variable             | |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
+| <code><b>any Fortran type, pointer</b> data</code>  | IN/OUT | Pointer to memory address of variable  |
+| <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
+
+**ARGUMENTS (derived types)**
+
+| Variable             | |       What for?                          |
+| -------------------- | -- | ---------------------------------------- |
+| <code><b>integer</b> id</code>  | IN | Unique ID of the variable to protect    |
+| <code><b>type(c_ptr)</b> data_ptr</code>  | IN/OUT | Pointer to memory address of variable  |
+| <code><b>integer</b> err</code>  | OUT | Token for FTI error code.  |
+
+**ERROR HANDLING**
+
+| err             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  |
+| <code><b>FTI_NSCS</b></code>    | No success   |
+
+**DESCRIPTION**
+
+For the case that a protected variable changed its size or dimension, before the invokation of `FTI_Recover` during the restart, the pointed memory region has to be re-allocated. This may be done using `FTI_Realloc`.
+
+> NOTE: The whole allocated memory is accessable only in the first dimension of the returned array. I.e. `A_old -> A_new(1:size(A_old),1,1,...)`
+
+**EXAMPLE**
+ 
+For intrinsic data-types:  
+
+```fortran
+! ...
+
+integer, parameter       :: N1=128*1024*25  !> 25 MB / Process
+integer, parameter       :: N2=128*1024*50  !> 50 MB / Process
+integer, parameter       :: N11 = 128       
+integer, parameter       :: N12 = 1024
+integer, parameter       :: N13 = 25
+integer, parameter       :: N21 = 128       
+integer, parameter       :: N22 = 1024
+integer, parameter       :: N23 = 50
+integer, target          :: FTI_COMM_WORLD
+integer                  :: ierr, status
+
+real(dp), dimension(:,:,:), pointer :: arr
+real(dp), dimension(:,:,:), pointer :: tmp
+integer, dimension(:), pointer      :: shape
+
+allocate(arr(N11,N12,N13))
+allocate(shape(3))
+
+!> INITIALIZE MPI AND FTI    
+call MPI_Init(ierr)
+FTI_COMM_WORLD = MPI_COMM_WORLD
+call FTI_Init('config.fti', FTI_COMM_WORLD, ierr)
+
+!> PROTECT DATA AND ITS SHAPE
+call FTI_Protect(0, arr, ierr)
+call FTI_Protect(1, shape, ierr)
+
+call FTI_Status(status)
+
+!> EXECUTE ON RESTART
+if ( status .eq. 1 ) then
+    !> REALLOCATE TO SIZE AT CHECKPOINT
+    call FTI_Realloc(0, arr, ierr)
+    print *, ierr
+    call FTI_recover(ierr)
+    !> RESHAPE ARRAY
+    arr(1:shape(1),1:shape(2),1:shape(3)) => arr(1:size(arr),1,1)
+
+	! ...
+
+end if
+
+! ...
+
+!> FIRST CHECKPOINT
+call FTI_Checkpoint(1, 1, ierr)
+
+! ...
+
+!> CHANGE ARRAY DIMENSION
+!> AND STORE IN SHAPE ARRAY
+shape = [N21,N22,N23]
+allocate(tmp(N21,N22,N23))
+tmp(1:N11,1:N12,1:N13) = arr
+deallocate(arr)
+arr => tmp
+
+!> TELL FTI ABOUT THE NEW DIMENSION
+call FTI_Protect(0, arr, ierr)
+
+! ...
+
+!> SECOND CHECKPOINT
+call FTI_Checkpoint(2,1, ierr)
+
+! ...
+```
+
+For derived data-types:  
+
+```fortran
+! ...
+
+use iso_c_binding
+
+! ...
+
+type polar
+    real :: radius
+    real :: phi
+end type
+
+type(FTI_Type)           :: FTI_Polar
+integer, parameter       :: N1=128*102*25  !> 25 MB / Process
+integer, parameter       :: N2=128*102*50  !> 50 MB / Process
+integer, parameter       :: N11 = 128       
+integer, parameter       :: N12 = 102
+integer, parameter       :: N13 = 25
+integer, parameter       :: N21 = 128       
+integer, parameter       :: N22 = 102
+integer, parameter       :: N23 = 50
+integer, target          :: FTI_COMM_WORLD
+integer                  :: ierr, status
+
+type(polar), dimension(:,:,:), pointer :: arr
+type(c_ptr)                            :: arr_c_ptr
+type(polar), dimension(:,:,:), pointer :: tmp
+integer, dimension(:), pointer         :: shape
+
+allocate(arr(N11,N12,N13))
+allocate(shape(3))
+
+!> INITIALIZE C POINTER
+arr_c_ptr = c_loc( arr( & 
+    lbound(arr,1), &
+    lbound(arr,2), &
+    lbound(arr,3)))
+
+! ...
+
+!> PROTECT DATA AND ITS SHAPE
+call FTI_Protect(0, arr_c_ptr, size(arr), FTI_Polar, ierr)
+call FTI_Protect(1, shape, ierr)
+
+call FTI_Status(status)
+
+!> EXECUTE ON RESTART
+if ( status .eq. 1 ) then
+    !> REALLOCATE TO SIZE AT CHECKPOINT
+    call FTI_Realloc(0, arr_c_ptr, ierr)
+    call FTI_recover(ierr)
+    !> RESHAPE ARRAY
+    call c_f_pointer(arr_c_ptr, arr, shape)
+
+	! ...
+
+end if
+
+! ...
+
+!> FIRST CHECKPOINT
+call FTI_Checkpoint(1, 1, ierr)
+
+! ...
+
+!> CHANGE ARRAY DIMENSION
+!> AND STORE IN SHAPE ARRAY
+shape = [N21,N22,N23]
+allocate(tmp(N21,N22,N23))
+tmp(1:N11,1:N12,1:N13) = arr
+deallocate(arr)
+arr => tmp
+
+! ...
+
+!> UPDATE C POINTER BEFORE CALL TO 'FTI_Protect'
+arr_c_ptr = c_loc( arr( & 
+    lbound(arr,1), &
+    lbound(arr,2), &
+    lbound(arr,3)))
+
+!> TELL FTI ABOUT THE NEW DIMENSION
+call FTI_Protect(0, arr_c_ptr, size(arr), FTI_Polar, ierr)
+
+! ...
+
+!> SECOND CHECKPOINT
+call FTI_Checkpoint(2,1, ierr)
+
+! ...
+```
 
 ### FTI_Status
 
@@ -477,9 +685,9 @@ subroutine FTI_Finalize ( err )
 **ARGUMENTS**
 
 
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>integer, intent(OUT)</b> :: err</code>    | Token for FTI error code.  |
+| Variable             |     |       What for?                          |
+| -------------------- | --- | ------------------------------------- |
+| <code><b>integer</b> err</code> | OUT | Token for FTI error code.  |
 
 **ERROR HANDLING**
 
