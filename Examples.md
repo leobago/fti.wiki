@@ -159,7 +159,7 @@ program test_fti_realloc
     call FTI_Checkpoint(2,1, ierr)
    
     !> SIMULATE CRASH
-    call MPI_Abort(ierr)
+    call MPI_Abort(MPI_COMM_WORLD,-1,ierr)
 end program
 ```
 
@@ -243,6 +243,6 @@ program test_fti_realloc
     call FTI_Checkpoint(2,1, ierr)
    
     !> SIMULATE CRASH
-    call MPI_Abort(ierr)
+    call MPI_Abort(MPI_COMM_WORLD,-1,ierr)
 end program
 ```
