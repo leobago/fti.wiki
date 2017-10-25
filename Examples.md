@@ -131,7 +131,7 @@ program test_fti_realloc
     !> EXECUTE ON RESTART
     if ( status .eq. 1 ) then
         !> REALLOCATE TO SIZE AT CHECKPOINT
-		arr_c_ptr = c_loc(arr(1,1,1))
+        arr_c_ptr = c_loc(arr(1,1,1))
         call FTI_Realloc(0, arr_c_ptr, ierr)
         call FTI_recover(ierr)
         !> RESHAPE ARRAY
