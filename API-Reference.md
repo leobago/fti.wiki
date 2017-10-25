@@ -447,7 +447,7 @@ it must have the latest size before Recover. FTI provides the API functions
 Basic example:
 ```C
 if ( FTI_Status() == 1 ) {
-    Recover() ;
+    FTI_Recover() ;
 }
 ```  
   
@@ -485,7 +485,7 @@ initialization of protected variables.
 **EXAMPLE**
  
 ```C
-int res = Snapshot();
+int res = FTI_Snapshot();
 if ( res == FTI_SCES ) {
     .
     . // executed after successful recover

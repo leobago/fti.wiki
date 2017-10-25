@@ -93,22 +93,24 @@ int main(int argc, char** argv){
 ```Fortran
 program test_fti_realloc
     use fti
+    use iso_c_binding
     implicit none
     include 'mpif.h'
 
     integer, parameter          :: dp=kind(1.0d0)
-    integer(4), parameter       :: N1=128*1024*25  !> 25 MB / Process
-    integer(4), parameter       :: N2=128*1024*50  !> 50 MB / Process
-    integer(4), parameter       :: N11 = 128       
-    integer(4), parameter       :: N12 = 1024
-    integer(4), parameter       :: N13 = 25
-    integer(4), parameter       :: N21 = 128       
-    integer(4), parameter       :: N22 = 1024
-    integer(4), parameter       :: N23 = 50
+    integer, parameter          :: N1=128*1024*25  !> 25 MB / Process
+    integer, parameter          :: N2=128*1024*50  !> 50 MB / Process
+    integer, parameter          :: N11 = 128       
+    integer, parameter          :: N12 = 1024
+    integer, parameter          :: N13 = 25
+    integer, parameter          :: N21 = 128       
+    integer, parameter          :: N22 = 1024
+    integer, parameter          :: N23 = 50
     integer, target             :: FTI_COMM_WORLD
     integer                     :: ierr, status
 
     real(dp), dimension(:,:,:), pointer :: arr
+    type(c_ptr)				:: arr_c_ptr
     real(dp), dimension(:,:,:), pointer :: tmp
     integer(4), dimension(:), pointer   :: shape
 
@@ -129,10 +131,11 @@ program test_fti_realloc
     !> EXECUTE ON RESTART
     if ( status .eq. 1 ) then
         !> REALLOCATE TO SIZE AT CHECKPOINT
-        call FTI_Realloc(0, arr, ierr)
+        arr_c_ptr = c_loc(arr(1,1,1))
+        call FTI_Realloc(0, arr_c_ptr, ierr)
         call FTI_recover(ierr)
         !> RESHAPE ARRAY
-        arr(1:shape(1),1:shape(2),1:shape(3)) => arr(1:size(arr),1,1)
+        call c_f_pointer(arr_c_ptr, arr, shape)
         call FTI_Finalize(ierr)
         call MPI_Finalize(ierr)
         STOP
@@ -156,7 +159,7 @@ program test_fti_realloc
     call FTI_Checkpoint(2,1, ierr)
    
     !> SIMULATE CRASH
-    call MPI_Abort(ierr)
+    call MPI_Abort(MPI_COMM_WORLD,-1,ierr)
 end program
 ```
 
@@ -176,14 +179,14 @@ program test_fti_realloc
     end type
 
     integer, parameter          :: dp=kind(1.0d0)
-    integer(4), parameter       :: N1=128*1024*25  !> 25 MB / Process
-    integer(4), parameter       :: N2=128*1024*50  !> 50 MB / Process
-    integer(4), parameter       :: N11 = 128       
-    integer(4), parameter       :: N12 = 1024
-    integer(4), parameter       :: N13 = 25
-    integer(4), parameter       :: N21 = 128       
-    integer(4), parameter       :: N22 = 1024
-    integer(4), parameter       :: N23 = 50
+    integer, parameter          :: N1=128*1024*25  !> 25 MB / Process
+    integer, parameter          :: N2=128*1024*50  !> 50 MB / Process
+    integer, parameter          :: N11 = 128       
+    integer, parameter          :: N12 = 1024
+    integer, parameter          :: N13 = 25
+    integer, parameter          :: N21 = 128       
+    integer, parameter          :: N22 = 1024
+    integer, parameter          :: N23 = 50
     integer, target             :: FTI_COMM_WORLD
     integer                     :: ierr, status
     type(FTI_type)              :: FTI_Polar
@@ -240,6 +243,6 @@ program test_fti_realloc
     call FTI_Checkpoint(2,1, ierr)
    
     !> SIMULATE CRASH
-    call MPI_Abort(ierr)
+    call MPI_Abort(MPI_COMM_WORLD,-1,ierr)
 end program
 ```
