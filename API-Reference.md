@@ -66,12 +66,12 @@ int FTI_Init ( char * configFile , MPI_Comm globalComm )
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  | 
 | <code><b>FTI_NSCS</b></code>  | No Success   |
-| <code><b>FTI_NREC</b></code>  | FTI couldn't recover ckpt files, no recovery possible   |
+| <code><b>FTI_NREC</b></code>  | FTI could not recover ckpt files  |
 
 **DESCRIPTION**
 
-This function initializes the FTI context. It should be called before other FTI
-functions, right after MPI initialization.
+`FTI_Init` initializes the FTI context. It must be called before any other FTI
+function and after `MPI_Init`.
 
 **EXAMPLE**
 
@@ -108,8 +108,8 @@ int FTI_InitType ( FTIT_type *type , int size )
 
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>FTIT_type *</b> type</code>    | The data type to be initialized    | 
-| <code><b>int</b> size</code>  | The size of the data type to be initialized  |
+| <code><b>FTIT_type *</b> type</code>    | The data-type to be initialized    | 
+| <code><b>int</b> size</code>  | The size of the data-type to be initialized  |
 
 **OUTPUT**  
 
@@ -119,7 +119,7 @@ int FTI_InitType ( FTIT_type *type , int size )
 
 **DESCRIPTION**
 
-This function initializes a data type. A variable’s type which isn’t defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)) should be added using this function before adding this variable to protected variables.
+FTI_InitType initializes a FTI data-type. A data-type which is not defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)), must be defined using this function in order to protect variables of that type with `FTI_Protect`.
 
 **EXAMPLE**
 
@@ -160,17 +160,15 @@ int FTI_Protect ( int id, void *ptr, long count, FTIT_type type )
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  | 
-| <code><b>exit(1)</b></code>    | Number of protected variables is \> `FTI_BUFS`   | 
+| <code><b>FTI_NSCS</b></code>    | No success   | 
 
 **DESCRIPTION**  
   
-This function should be used to add data structure to the list of protected
-variables. This list of structures is the data that will be stored during a
-checkpoint and loaded during a recovery. It resets the dataset with given
-id if it was already previously registered. When size of a variable changes
-during execution it should be updated using this function before next check-
-point to properly store data.  
-  
+`FTI_Protect` is used to add data fields to the list of protected
+variables. Data, protected by this function will be stored during a call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot) and restored during a call to [FTI_Recover](API-Reference#fti_recover). 
+
+If the dimension of a protected variable changes during the execution, a subsequent call to `FTI_Protect` will update the meta-data whithin FTI in order to store the correct dimensions during a successive call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot).
+
 **EXAMPLE**
   
 ```C
@@ -189,7 +187,7 @@ FTI_Protect(2, B, 20, FTI_SFLT);
 
 [:arrow_up: Top](api-reference)  
 
-> * Returns size saved in metadata of variable
+> * Returns size of protected variable saved in metadata
 
 **DEFINITION**  
   
@@ -202,22 +200,20 @@ long FTI_GetStoredSize ( int id )
   
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>int</b> id</code>    | ID of the variable to get size from metadata    | 
+| <code><b>int</b> id</code>    | ID of the protected variable   | 
 
 **OUTPUT**  
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>long</b></code>    | Size of a variable on success      | 
-| <code><b>0</b></code>    | Failure      | 
+| <code><b>long</b></code>    | Size of a variable   | 
+| <code><b>0</b></code>    | No success | 
 
 **DESCRIPTION**  
   
-This function returns size of variable of given ID that is saved in metadata.
-This may be different from size of variable that is in the program. If this
-function is called when recovery it returns size from metadata file, if it's
-called after checkpoint it returns size saved in temporary metadata. If there
-is no size saved in metadata it returns 0.  
+`FTI_GetStoredSize` returns the size of a protected variable with `id` from the FTI metadata. The result may differ from the size of the variable known to the application in that moment. If the function is called on a restart, it returns the size stored in the metadata file. Called during the execution, it returns the value stored in the FTI runtime metadata, that is the size of the variable at the moment of the last checkpoint.
+
+The function is needed to manually reallocate memory for protected variables with variable size on a recovery. Another possibility for the reallocation of memory is provided by [FTI_Realloc](API-Reference#fti_realloc).
   
 **EXAMPLE**
   
@@ -276,20 +272,20 @@ void* FTI_Realloc ( int id, void* ptr )
   
 | Variable             |       What for?                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>int</b> id</code>    | ID of the variable to reallocate memory   | 
+| <code><b>int</b> id</code>    | ID of the protected variable  | 
 | <code><b>void *</b> ptr</code>  | Pointer to memory address of variable  |
 
 **OUTPUT**  
 
 | Value             |       Reason                          |
 | -------------------- | ---------------------------------------- |
-| <code><b>void* </b></code>    | Pointer to realocated data on success          | 
-| <code><b>NULL</b></code>    | Failure   | 
+| <code><b>void* </b></code>    | Pointer to reallocated data | 
+| <code><b>NULL</b></code>    | On failure   | 
 
 **DESCRIPTION**  
   
-This function loads the checkpoint data size from the metadata
-file, reallocates memory at given pointer and updates data size information. 
+`FTI_Realloc` is called for protected variables with dynamic size on recovery. It reallocates sufficient memory to store the checkpoint data to the pointed memory address. It must be called before [FTI_Recover](API-Reference#fti_recover) to prevent segmentation faults. If the reallocation must/is wanted to be done within the application, FTI provides the function [FTI_GetStoredSize](API-Reference#fti_getstoredsize) to request the variable size of the
+checkpoint to recover.
   
 **EXAMPLE**
   
@@ -335,7 +331,7 @@ for (i = 0; i < max; i++) {
 
 [:arrow_up: Top](api-reference)  
 
-> * Writes values of protected runtime variables to a checkpoint file of requested level.  
+> * Stores protected variables in the checkpoint of a desired safety level.  
   
 **DEFINITION**  
   
@@ -360,9 +356,10 @@ int FTI_Checkpoint( int id, int level )
 
 **DESCRIPTION**  
   
-This function is used to store current values of protected variables into a
-checkpoint file. Depending on the checkpoint level file is stored in local,
-partner node or global directory. Checkpoint’s id must be different from 0.  
+`FTI_Checkpoint` is used to store the current values of protected variables into a
+checkpoint of safety level `level` (see [Multilevel-Checkpointing](Multilevel-Checkpointing) for descritions of the particular levels). 
+
+> **NOTICE:** The checkpoint id must be different from 0! 
   
 **EXAMPLE**
   
@@ -401,7 +398,7 @@ int FTI_Status()
 
 **DESCRIPTION**  
   
-This function returns the current status of the recovery flag.  
+`FTI_Status` returns the current status of the recovery flag.  
   
 **EXAMPLE**
   
@@ -418,7 +415,7 @@ if ( FTI_Status () != 0) {
 
 [:arrow_up: Top](api-reference)  
 
-> * Loads checkpoint data from the checkpoint file and initializes the runtime variables of the execution.   
+> * Recovers the data of the protected variables from the checkpoint file.   
   
 **DEFINITION**  
   
@@ -435,10 +432,7 @@ int FTI_Recover()
 
 **DESCRIPTION**  
  
-This function loads the checkpoint data from the checkpoint file and it updates 
-some basic checkpoint information. It should be called after initialization of 
-protected variables after a failure. If a variable changes it’s size during execution 
-it must have the latest size before Recover. FTI provides the API functions
+`FTI_Recover` loads the data from the checkpoint file to the protected variables. It only recovers variables which are protected by a preceeding call to [FTI_Protect](API-Reference#fti_protect). If a variable changes its size during execution, the proper amount of memory has to be allocated for that variable before the call to `FTI_Recover`. FTI provides the API functions
  [FTI_GetStoredSize](API-Reference#fti_getstoredsize) and 
 [FTI_Realloc](API-Reference#fti_realloc) for this case.
 
@@ -457,8 +451,8 @@ if ( FTI_Status() == 1 ) {
 
 [:arrow_up: Top](api-reference)  
 
-> * Loads checkpoint data and initializes runtime variables upon recovery.  
-> * Writes multilevel checkpoints regarding their requested frequencies.   
+> * Invokes the recovery of protected variables on a restart.  
+> * Writes multilevel checkpoints regarding their requested frequencies during execution.   
   
 **DEFINITION**  
   
@@ -473,14 +467,13 @@ int FTI_Snapshot()
 | <code><b>FTI_SCES</b></code>    | Successfull call (without checkpointing) or if recovery successful | 
 | <code><b>FTI_NSCS</b></code>    | Failure of `FTI_Checkpoint` | 
 | <code><b>FTI_DONE</b></code>    | Success of `FTI_Checkpoint` | 
-| <code><b>exit(1)</b></code>     | Failure on recovery | 
+| <code><b>FTI_NREC</b></code>     | Failure on recovery | 
 
 **DESCRIPTION**  
   
-This function loads the checkpoint data from the checkpoint file in case of
-restart. Otherwise, it checks if the current iteration requires checkpointing
-(see e.g.: [ckpt_L1](Configuration#ckpt_l1)) and performs a checkpoint if needed (internal call to `FTI_Checkpoint`). Should be called after
-initialization of protected variables.
+On a restart, `FTI_Snapshot` loads the data from the checkpoint file to the protected variables. During execution it performs checkpoints according to the checkpoint frequencies for the various safety levels. The frequencies may be set in the configuration file (see e.g.: [ckpt_L1](Configuration#ckpt_l1)).
+  
+`FTI_Snapshot`can only take care of variables which are protected by a preceding call to [FTI_Protect](API-Reference#fti_protect).
   
 **EXAMPLE**
  
@@ -522,10 +515,8 @@ int FTI_Finalize()
 
 **DESCRIPTION**  
  
-This function notifies the FTI processes that the execution is over, frees
-some data structures and it closes. If this function is not called on the end
-of the program the FTI processes will never finish (deadlock). Should be
-called before `MPI_Finalize()`.
+`FTI_Finalize` notifies the FTI processes that the execution is over, frees
+FTI internal data structures and it performs a clean up of the checkpoint folders at a normal execution. If the setting `keep_last_ckpt`is set, it flushes local checkpoint files (if present) to the PFS. If the setting `head`is set to 1, it will also terminate the FTI processes. It should be called before `MPI_Finalize()`.
   
 **EXAMPLE**
  
