@@ -119,7 +119,7 @@ int FTI_InitType ( FTIT_type *type , int size )
 
 **DESCRIPTION**
 
-FTI_InitType initializes a FTI data-type. A data-type which is not defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)), must be defined using this function in order to protect variables of that type with `FTI_Protect`.
+FTI_InitType initializes a FTI data-type. A data-type which is not defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)), must be defined using this function in order to protect variables of that type with [FTI_Protect](API-Reference#fti_protect).
 
 **EXAMPLE**
 

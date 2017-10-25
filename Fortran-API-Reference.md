@@ -36,7 +36,7 @@ The FTI Fortran interface defines a template of `FTI_Protect` for all intrinsic 
 
 [:arrow_up: Top](fortran-api-reference)
 
-> * Reads configuration file.i
+> * Reads configuration file.
 > * Creates checkpoint directories.
 > * Detects topology of the system.
 > * Regenerates data upon recovery.
@@ -59,12 +59,12 @@ subroutine FTI_Init ( config_file, global_comm, err )
 | -------------------- | ---------------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
 | <code><b>FTI_NSCS</b></code>  | No Success   |
-| <code><b>FTI_NREC</b></code>  | FTI couldn't recover ckpt files, no recovery possible   |
+| <code><b>FTI_NREC</b></code>  | FTI could not recover ckpt files |
 
 **DESCRIPTION**
 
-This function initializes the FTI context. It should be called before other FTI
-functions, right after MPI initialization. The MPI communicator passed, must be declared as `integer, target`.
+`FTI_Init` initializes the FTI context. It must be called before any other FTI
+function and after `MPI_Init`. The MPI communicator passed, must be declared as `integer, target`.
 
 **EXAMPLE**
 
@@ -107,7 +107,7 @@ subroutine FTI_InitType ( type_F, size_F, err )
 
 **DESCRIPTION**
 
-This function initializes a data type. A variable’s type which is not an intrinsic Fortran data-type must be added using this function *before* adding this variable to the protected variables.
+FTI_InitType initializes a FTI data-type. A data-type which is not Fortran intrinsic, must be defined using this function in order to protect variables of that type with [FTI_Protect](API-Reference#fti_protect).
 
 **EXAMPLE**
 
@@ -180,10 +180,10 @@ subroutine FTI_Protect ( id, data_ptr, count_F, type_F, err ) !> For derived dat
 
 **DESCRIPTION**
 
-This function should be used to add data structures to the list of protected
-variables. This list of structures is the data that will be stored during a
-checkpoint and loaded during a recovery. When the size of a variable changes
-during execution, a subsequent call to `FTI_Protect`, updates the size for the protected variable. The call is necessary to communicate the change in size to FTI. 
+`FTI_Protect` is used to add data fields to the list of protected
+variables. Data, protected by this function will be stored during a call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot) and restored during a call to [FTI_Recover](API-Reference#fti_recover). 
+
+If the dimension of a protected variable changes during the execution, a subsequent call to `FTI_Protect` will update the meta-data whithin FTI in order to store the correct size during a successive call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot).
 
 **EXAMPLE**
 
@@ -290,9 +290,8 @@ subroutine FTI_Checkpoint ( id_F, level, err )
 
 **DESCRIPTION**
 
-This function is used to store current values of protected variables into a
-checkpoint file. Depending on the checkpoint level file is stored in local,
-partner node or global directory. **Checkpoint’s id must be different from 0**.
+`FTI_Checkpoint` is used to store the current values of protected variables into a
+checkpoint of safety level `level` (see [Multilevel-Checkpointing](Multilevel-Checkpointing) for descritions of the particular levels). 
 
 **EXAMPLE**
 
@@ -337,13 +336,9 @@ subroutine FTI_GetStoredSize ( id_F, size_F )
 
 **DESCRIPTION**
 
-This function returns size of variable of given ID that is saved in metadata.
-This may be different from size of variable that is in the program. If this
-function is called when recovery it returns size from metadata file, if it's
-called after checkpoint it returns size saved in temporary metadata. If there
-is no size saved in metadata it returns 0.
-  
-Needed to manually re-allocate memory during restart. May be used instead of [FTI_Realloc](Fortran-API-Reference#fti_realloc).
+`FTI_GetStoredSize` returns the size of a protected variable with `id` from the FTI metadata. The result may differ from the size of the variable known to the application at that moment. If the function is called on a restart, it returns the size stored in the metadata file. Called during the execution, it returns the value stored in the FTI runtime metadata, i.e. the size of the variable at the moment of the last checkpoint.
+
+The function is needed to manually reallocate memory for protected variables with variable size on a recovery. Another possibility for the reallocation of memory is provided by [FTI_Realloc](API-Reference#fti_realloc).
 
 **EXAMPLE**
 
@@ -450,9 +445,8 @@ subroutine FTI_Realloc ( id, data_ptr, err ) !> For derived data-types
 
 **DESCRIPTION**
 
-For the case that a protected variable changed its size or dimension, before the invokation of `FTI_Recover` during the restart, the pointed memory region has to be re-allocated. This may be done using `FTI_Realloc`.
-
-> NOTE: The whole allocated memory is accessable only in the first dimension of the returned array. I.e. `A_old -> A_new(1:size(A_old),1,1,...)`
+`FTI_Realloc` is called for protected variables with dynamic size on recovery. It reallocates sufficient memory to store the checkpoint data to the pointed memory address. It must be called before [FTI_Recover](API-Reference#fti_recover) to prevent segmentation faults. If the reallocation must/is wanted to be done within the application, FTI provides the function [FTI_GetStoredSize](API-Reference#fti_getstoredsize) to request the variable size of the
+checkpoint to recover.
 
 **EXAMPLE**
  
@@ -473,6 +467,7 @@ integer, target          :: FTI_COMM_WORLD
 integer                  :: ierr, status
 
 real(dp), dimension(:,:,:), pointer :: arr
+type(c_ptr)				            :: arr_c_ptr
 real(dp), dimension(:,:,:), pointer :: tmp
 integer, dimension(:), pointer      :: shape
 
@@ -493,11 +488,12 @@ call FTI_Status(status)
 !> EXECUTE ON RESTART
 if ( status .eq. 1 ) then
     !> REALLOCATE TO SIZE AT CHECKPOINT
-    call FTI_Realloc(0, arr, ierr)
-    print *, ierr
+    arr_c_ptr = c_loc(arr(1,1,1))
+    call FTI_Realloc(0, arr_c_ptr, ierr)
     call FTI_recover(ierr)
     !> RESHAPE ARRAY
-    arr(1:shape(1),1:shape(2),1:shape(3)) => arr(1:size(arr),1,1)
+    call c_f_pointer(arr_c_ptr, arr, shape)
+    call FTI_Realloc(0, arr, ierr)
 
 	! ...
 
@@ -651,7 +647,7 @@ subroutine FTI_Status ( status )
 
 **DESCRIPTION**
 
-This function returns the current status of the recovery flag.
+`FTI_Status` returns the current status of the recovery flag.
 
 **EXAMPLE**
 
@@ -676,7 +672,7 @@ end if
 
 [:arrow_up: Top](fortran-api-reference)
 
-> * Loads checkpoint data from the checkpoint file and initializes the runtime variables of the execution.
+> * Recovers the data of the protected variables from the checkpoint file.   
 
 **DEFINITION**
 
@@ -700,9 +696,9 @@ subroutine FTI_Recover ( err )
 
 **DESCRIPTION**
 
-This function loads the checkpoint data from the checkpoint file and it up-
-dates some basic checkpoint information. It should be called after initial-
-ization of protected variables after a failure. see [FTI_Realloc](Fortran-API-Reference#fti_realloc) for the case that the variable size vary during execution. In that case `FTI_Realloc` has to be invoked before the call to `FTI_Recover` to prevent segmentation faults.
+`FTI_Recover` loads the data from the checkpoint file to the protected variables. It only recovers variables which are protected by a preceeding call to [FTI_Protect](API-Reference#fti_protect). If a variable changes its size during execution, the proper amount of memory has to be allocated for that variable before the call to `FTI_Recover`. FTI provides the API functions
+ [FTI_GetStoredSize](API-Reference#fti_getstoredsize) and 
+[FTI_Realloc](API-Reference#fti_realloc) for this case.
 
 **EXAMPLE**
 
@@ -714,8 +710,8 @@ see example of [FTI_Status](Fortran-API-Reference#fti_status).
 
 [:arrow_up: Top](fortran-api-reference)
 
-> * Loads checkpoint data and initializes runtime variables upon recovery.
-> * Writes multilevel checkpoints regarding their requested frequencies.
+> * Invokes the recovery of protected variables on a restart.  
+> * Writes multilevel checkpoints regarding their requested frequencies during execution.   
 
 **DEFINITION**
 
@@ -741,10 +737,9 @@ subroutine FTI_Snapshot ( err )
 
 **DESCRIPTION**
 
-This function loads the checkpoint data from the checkpoint file in case of
-restart. Otherwise, it checks if the current iteration requires checkpointing
-(see e.g.: [ckpt_L1](Configuration#ckpt_l1)) and performs a checkpoint if needed (internal call to `FTI_Checkpoint`). Should be called after
-initialization of protected variables.
+On a restart, `FTI_Snapshot` loads the data from the checkpoint file to the protected variables. During execution it performs checkpoints according to the checkpoint frequencies for the various safety levels. The frequencies may be set in the configuration file (see e.g.: [ckpt_L1](Configuration#ckpt_l1)).
+  
+`FTI_Snapshot`can only take care of variables which are protected by a preceding call to [FTI_Protect](API-Reference#fti_protect).
 
 **EXAMPLE**
 
@@ -804,10 +799,8 @@ subroutine FTI_Finalize ( err )
 
 **DESCRIPTION**
 
-This function notifies the FTI processes that the execution is over, frees
-some data structures and it closes. If this function is not called on the end
-of the program the FTI processes will never finish (deadlock). Should be
-called before `MPI_Finalize()`.
+`FTI_Finalize` notifies the FTI processes that the execution is over, frees
+FTI internal data structures and it performs a clean up of the checkpoint folders at a normal execution. If the setting `keep_last_ckpt`is set, it flushes local checkpoint files (if present) to the PFS. If the setting `head`is set to 1, it will also terminate the FTI processes. It should be called before `MPI_Finalize()`.
 
 **EXAMPLE**
 
