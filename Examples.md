@@ -93,7 +93,7 @@ int main(int argc, char** argv){
 ```Fortran
 program test_fti_realloc
     use fti
-	use iso_c_binding
+    use iso_c_binding
     implicit none
     include 'mpif.h'
 
