@@ -12,6 +12,6 @@ Phone : +34 934 13 77 16
   
 ![](http://leobago.com/static/fti.jpg)  
    
-Authors: Kai Keller, Tomasz Paluszkiewicz  
+Authors: Kai Keller, Tomasz Paluszkiewicz, Karol Sierocinski
   
 Release: 0.9.9 
