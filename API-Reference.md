@@ -167,7 +167,7 @@ int FTI_Protect ( int id, void *ptr, long count, FTIT_type type )
 `FTI_Protect` is used to add data fields to the list of protected
 variables. Data, protected by this function will be stored during a call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot) and restored during a call to [FTI_Recover](API-Reference#fti_recover). 
 
-If the dimension of a protected variable changes during the execution, a subsequent call to `FTI_Protect` will update the meta-data whithin FTI in order to store the correct dimensions during a successive call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot).
+If the dimension of a protected variable changes during the execution, a subsequent call to `FTI_Protect` will update the meta-data whithin FTI in order to store the correct size during a successive call to [FTI_Checkpoint](API-Reference#fti_checkpoint) or [FTI_Snapshot](API-Reference#fti_snapshot).
 
 **EXAMPLE**
   
@@ -211,7 +211,7 @@ long FTI_GetStoredSize ( int id )
 
 **DESCRIPTION**  
   
-`FTI_GetStoredSize` returns the size of a protected variable with `id` from the FTI metadata. The result may differ from the size of the variable known to the application in that moment. If the function is called on a restart, it returns the size stored in the metadata file. Called during the execution, it returns the value stored in the FTI runtime metadata, that is the size of the variable at the moment of the last checkpoint.
+`FTI_GetStoredSize` returns the size of a protected variable with `id` from the FTI metadata. The result may differ from the size of the variable known to the application at that moment. If the function is called on a restart, it returns the size stored in the metadata file. Called during the execution, it returns the value stored in the FTI runtime metadata, i.e. the size of the variable at the moment of the last checkpoint.
 
 The function is needed to manually reallocate memory for protected variables with variable size on a recovery. Another possibility for the reallocation of memory is provided by [FTI_Realloc](API-Reference#fti_realloc).
   
