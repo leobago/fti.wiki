@@ -129,7 +129,9 @@ typedef struct A {
     int b;
 } A;
 FTIT_type structAinfo ;
-FTI_InitType (& structAinfo , 2 * sizeof ( int ));
+//sizeof sturct is safest due to padding
+//in more complex structs
+FTI_InitType (& structAinfo , sizeof(A));
 ```
 ---------------------------------
 
