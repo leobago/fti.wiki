@@ -16,7 +16,7 @@
 
 [:arrow_up: Top](api-reference)  
 
-`FTI_CHAR` : FTI data type for chars  
+`FTI_CHAR` : FTI data type for chars.  
 `FTI_SHRT` : FTI data type for short integers.  
 `FTI_INTG` : FTI data type for integers.  
 `FTI_LONG` : FTI data type for long integers.  
