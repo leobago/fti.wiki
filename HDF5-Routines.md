@@ -411,3 +411,4 @@ struct myStruct {
 };
 ```
 TODO
+![FTIT_complexType](https://github.com/leobago/fti/blob/hdf5support/doc/FTIT_complexType.png)
