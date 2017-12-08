@@ -7,6 +7,7 @@
 [FTI_InitComplexTypeWithNames](HDF5-Routines#fti_initcomplextypewithnames)  
 [FTI_Protect](HDF5-Routines#fti_protect)  
 [FTI_ProtectWithName](HDF5-Routines#fti_protectwithname)  
+[HDF5 struct example](HDF5-Routines#hdf5-struct-example)  
   
 ### FTI HDF5 Datatypes
 [:arrow_up: Top](hdf5-routines)  
@@ -36,28 +37,9 @@ typedef struct FTIT_typeField {
 
 [:arrow_up: Top](api-reference)  
 
-> * Initializes a data type.
-
-**DEFINITION**  
-```C
-int FTI_InitType ( FTIT_type *type , int size )
-```
-**INPUT**  
-
-| Variable             |       What for?                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>FTIT_type *</b> type</code>    | The data-type to be initialized    | 
-| <code><b>int</b> size</code>  | The size of the data-type to be initialized  |
-
-**OUTPUT**  
-
-| Value             |       Reason                          |
-| -------------------- | ---------------------------------------- |
-| <code><b>FTI_SCES</b></code>    | Success                  | 
-
 **DESCRIPTION**
 
-FTI_InitType initializes a FTI data-type. A data-type which is not defined by default by FTI (see: [FTI Datatypes](API-Reference#fti-datatypes)), must be defined using this function in order to protect variables of that type with [FTI_Protect](API-Reference#fti_protect).
+`FTI_InitType` initializes a FTI data-type that will be treated as binary data in hdf5 file (see: [FTI_InitType](https://github.com/leobago/fti/wiki/API-Reference#fti_inittype) for more details).
 
 **EXAMPLE**
 
@@ -79,7 +61,7 @@ FTI_InitType(&structAinfo , sizeof(A));
 [:arrow_up: Top](api-reference)  
 
 > * Initializes a simple data type with structure information for hdf5 file.
-> * Names of types are generated automaticlly.
+> * Names of types are generated automatically.
  
 **DEFINITION**  
 ```C
@@ -94,14 +76,14 @@ int FTI_InitSimpleType ( FTIT_type *newType, FTIT_complexType *typeDefinition )
 
 **OUTPUT**  
 
-| Value             |       Reason                          |
-| -------------------- | ---------------------------------------- |
+| Value             |       Reason                           |
+| -------------------- | ----------------------------------- |
 | <code><b>FTI_SCES</b></code>    | Success                  |
 | <code><b>FTI_NSCS</b></code>    | No success               | 
 
 **DESCRIPTION**
 
-FTI_InitSimpleType initializes a simple FTI data-type with structure information for hdf5 file. A simple data-type is a structure without other structures inside.
+`FTI_InitSimpleType` initializes a simple FTI data-type with structure information for hdf5 file. A simple data-type is a structure without arrays and other structures inside.
 
 **EXAMPLE**
 
@@ -152,7 +134,7 @@ int FTI_InitSimpleTypeWithNames ( FTIT_type *newType, FTIT_complexType *typeDefi
 
 **DESCRIPTION**
 
-FTI_InitSimpleTypeWithNames initializes a simple FTI data-type with structure information for hdf5 file. A simple data-type is a structure without other structures inside.
+`FTI_InitSimpleTypeWithNames` initializes a simple FTI data-type with structure information for hdf5 file. A simple data-type is a structure without arrays and other structures inside.
 
 **EXAMPLE**
 
@@ -169,21 +151,22 @@ structAdef.field[0].offset = F_OFFSET(A, a);
 structAdef.field[1].offset = F_OFFSET(A, b);
 sprintf(structAdef.field[0].name, "int a");
 sprintf(structAdef.field[1].name, "int b");
+sprintf(structAdef.name, "struct A");
 structAdef.length = 2;
 structAdef.size = sizeof(A);
 
 FTIT_type structAinfo;
-FTI_InitSimpleTypeWithNames (&structAinfo , &structAdef);
+FTI_InitSimpleTypeWithNames(&structAinfo , &structAdef);
 ```
 
 ---------------------------------
 
-### FTI_InitSimpleTypeWithNames  
+### FTI_InitComplexType  
 
 [:arrow_up: Top](api-reference)  
 
 > * Initializes a complex data type with structure information for hdf5 file.
-> * Names of types are generated automaticlly.
+> * Names of types are generated automatically.
  
 **DEFINITION**  
 ```C
@@ -205,7 +188,140 @@ int FTI_InitComplexType ( FTIT_type *newType, FTIT_complexType *typeDefinition )
 
 **DESCRIPTION**
 
-FTI_InitSimpleTypeWithNames initializes a simple FTI data-type with structure information for hdf5 file. A simple data-type is a structure without other structures inside.
+`FTI_InitComplexType` initializes a complex FTI data-type with structure information for hdf5 file. A complex data-type is a structure which contains arrays and other structures.
+
+**EXAMPLE**
+
+```C
+typedef struct A {
+    int a;
+    int b;
+} A;
+
+typedef struct B {
+    A structA;
+    int c[5][4];
+} B;
+
+FTIT_complexType structAdef;
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+structAdef.field[1].offset = F_OFFSET(A, b);
+
+structAdef.length = 2;
+structAdef.size = sizeof(A);
+
+FTIT_type structAinfo;
+FTI_InitSimpleType(&structAinfo , &structAdef);
+
+FTIT_complexType structBdef;
+structBdef.field[0].type = &structAinfo;
+structBdef.field[1].type = &FTI_INTG;
+structBdef.field[0].offset = F_OFFSET(B, structA);
+structBdef.field[1].offset = F_OFFSET(B, c);
+structBdef.field[0].rank = 1;
+structBdef.field[1].rank = 2;
+structBdef.field[0].dimLength[0] = 1;
+structBdef.field[1].dimLength[0] = 5;
+structBdef.field[1].dimLength[1] = 4;
+structBdef.length = 2;
+structBdef.size = sizeof(B);
+
+FTIT_type structBinfo;
+FTI_InitComplexType(&structBinfo , &structBdef);
+```
+
+---------------------------------
+
+### FTI_InitComplexTypeWithNames 
+
+[:arrow_up: Top](api-reference)  
+
+> * Initializes a complex data type with structure information for hdf5 file.
+> * Names of types are given by user.
+ 
+**DEFINITION**  
+```C
+int FTI_InitComplexTypeWithNames ( FTIT_type *newType, FTIT_complexType *typeDefinition )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTIT_type *</b> newType</code>    | The data-type to be initialized    | 
+| <code><b>FTIT_complexType *</b> typeDefinition</code>  | The definition of the data-type to be initialized  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  |
+| <code><b>FTI_NSCS</b></code>    | No success               | 
+
+**DESCRIPTION**
+
+`FTI_InitComplexTypeWithNames` initializes a complex FTI data-type with structure information for hdf5 file. A complex data-type is a structure which contains other structures.
+
+**EXAMPLE**
+
+```C
+typedef struct A {
+    int a;
+    int b;
+} A;
+
+typedef struct B {
+    A structA;
+    int c[5][4];
+} B;
+
+FTIT_complexType structAdef;
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+structAdef.field[1].offset = F_OFFSET(A, b);
+sprintf(structAdef.field[0].name, "int a");
+sprintf(structAdef.field[1].name, "int b");
+sprintf(structAdef.name, "struct A");
+structAdef.length = 2;
+structAdef.size = sizeof(A);
+
+FTIT_type structAinfo;
+FTI_InitSimpleTypeWithNames(&structAinfo , &structAdef);
+
+FTIT_complexType structBdef;
+structBdef.field[0].type = &structAinfo;
+structBdef.field[1].type = &FTI_INTG;
+structBdef.field[0].offset = F_OFFSET(B, structA);
+structBdef.field[1].offset = F_OFFSET(B, c);
+structBdef.field[0].rank = 1;
+structBdef.field[1].rank = 2;
+structBdef.field[0].dimLength[0] = 1;
+structBdef.field[1].dimLength[0] = 5;
+structBdef.field[1].dimLength[1] = 4;
+sprintf(structBdef.field[0].name, "A structA");
+sprintf(structBdef.field[1].name, "int c");
+sprintf(structBdef.name, "struct B");
+structAdef.length = 2;
+structAdef.size = sizeof(B);
+
+FTIT_type structBinfo;
+FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
+```
+
+---------------------------------
+
+### FTI_Protect 
+
+[:arrow_up: Top](api-reference)  
+
+> * Stores metadata concerning the variable to protect.
+> * Names of variables are generated automatically.
+
+**DESCRIPTION**
+
+`FTI_Protect` (see: [FTI_Protect](https://github.com/leobago/fti/wiki/API-Reference#fti_protect) for details) is used to add data fields to the list of protected variables.
 
 **EXAMPLE**
 
@@ -216,17 +332,69 @@ typedef struct A {
 } A;
 
 FTIT_complexType structAdef;
-structAdef.field[0].type = &FTI_INTG;
-structAdef.field[1].type = &FTI_INTG;
-structAdef.field[0].offset = F_OFFSET(A, a);
-structAdef.field[1].offset = F_OFFSET(A, b);
-sprintf(structAdef.field[0].name, "int a");
-sprintf(structAdef.field[1].name, "int b");
-structAdef.length = 2;
-structAdef.size = sizeof(A);
-
 FTIT_type structAinfo;
-FTI_InitSimpleTypeWithNames (&structAinfo , &structAdef);
+.
+.
+.
+FTI_InitSimpleType(&structAinfo , &structAdef);
+A someVariable;
+FTI_Protect(1, &someVariable, structAinfo);
+```
+
+---------------------------------
+
+### FTI_ProtectWithName
+
+[:arrow_up: Top](api-reference)  
+
+> * Stores metadata concerning the variable to protect.
+> * Names of variables are given by user.
+
+**DEFINITION**  
+  
+```C
+int FTI_ProtectWithName ( int id, void *ptr, long count, FTIT_type type, char *name )
+```
+  
+**INPUT**    
+
+  
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | Unique ID of the variable to protect    | 
+| <code><b>void *</b> ptr</code>  | Pointer to memory address of variable  |
+| <code><b>long</b> count</code>  | Number of elements at memory address  |
+| <code><b>FTIT_type</b> type</code>  | FTI data type of variable to protect  |
+| <code><b>char *</b> name</code>  | Name of the variable to write in hdf5 file  |
+
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  | 
+| <code><b>FTI_NSCS</b></code>    | No success   | 
+  
+**DESCRIPTION**
+
+`FTI_ProtectWithName` is used the same way as `FTI_Protect`. The difference is that this function provides a name of variable to protect that will be stored in hdf5 checkpoint file.
+
+**EXAMPLE**
+
+```C
+typedef struct A {
+    int a;
+    int b;
+} A;
+
+FTIT_complexType structAdef;
+FTIT_type structAinfo;
+.
+.
+.
+FTI_InitSimpleType(&structAinfo , &structAdef);
+A someVariable;
+FTI_ProtectWithName(1, &someVariable, structAinfo, "someVariable");
 ```
 
 ---------------------------------
