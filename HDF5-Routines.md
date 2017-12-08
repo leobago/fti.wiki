@@ -321,7 +321,7 @@ FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
 
 **DESCRIPTION**
 
-`FTI_Protect` (see: [FTI_Protect](https://github.com/leobago/fti/wiki/API-Reference#fti_protect) for details) is used to add data fields to the list of protected variables.
+`FTI_Protect` (see: [FTI_Protect](api-reference#fti_protect) for details) is used to add data fields to the list of protected variables.
 
 **EXAMPLE**
 
