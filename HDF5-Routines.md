@@ -35,11 +35,11 @@ typedef struct FTIT_typeField {
 
 ### FTI_InitType  
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 **DESCRIPTION**
 
-`FTI_InitType` initializes a FTI data-type that will be treated as binary data in hdf5 file (see: [FTI_InitType](https://github.com/leobago/fti/wiki/API-Reference#fti_inittype) for more details).
+`FTI_InitType` initializes a FTI data-type that will be treated as binary data in hdf5 file (see: [FTI_InitType](api-reference#fti_inittype) for more details).
 
 **EXAMPLE**
 
@@ -58,7 +58,7 @@ FTI_InitType(&structAinfo , sizeof(A));
 
 ### FTI_InitSimpleType  
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Initializes a simple data type with structure information for hdf5 file.
 > * Names of types are generated automatically.
@@ -109,7 +109,7 @@ FTI_InitSimpleType(&structAinfo , &structAdef);
 
 ### FTI_InitSimpleTypeWithNames  
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Initializes a simple data type with structure information for hdf5 file.
 > * Names of types are given by user.
@@ -163,7 +163,7 @@ FTI_InitSimpleTypeWithNames(&structAinfo , &structAdef);
 
 ### FTI_InitComplexType  
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Initializes a complex data type with structure information for hdf5 file.
 > * Names of types are generated automatically.
@@ -236,7 +236,7 @@ FTI_InitComplexType(&structBinfo , &structBdef);
 
 ### FTI_InitComplexTypeWithNames 
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Initializes a complex data type with structure information for hdf5 file.
 > * Names of types are given by user.
@@ -314,7 +314,7 @@ FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
 
 ### FTI_Protect 
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Stores metadata concerning the variable to protect.
 > * Names of variables are generated automatically.
@@ -345,7 +345,7 @@ FTI_Protect(1, &someVariable, structAinfo);
 
 ### FTI_ProtectWithName
 
-[:arrow_up: Top](api-reference)  
+[:arrow_up: Top](hdf5-routines)  
 
 > * Stores metadata concerning the variable to protect.
 > * Names of variables are given by user.
