@@ -1,4 +1,3 @@
- TODO  
 [FTI HDF5 Datatypes](HDF5-Routines#fti-hdf5-datatypes)  
 [FTI_InitType](HDF5-Routines#fti_inittype)  
 [FTI_InitSimpleType](HDF5-Routines#fti_initsimpletype)  
@@ -398,3 +397,17 @@ FTI_ProtectWithName(1, &someVariable, structAinfo, "someVariable");
 ```
 
 ---------------------------------
+
+### HDF5 struct example
+
+[:arrow_up: Top](hdf5-routines)  
+
+Code of the struct in example:
+```C
+struct myStruct {
+    char myChars[10];
+    int 3DintArray [2][3][4];
+    long myLong;
+};
+```
+TODO
