@@ -406,37 +406,207 @@ Code of the struct in example:
 ```C
 struct myStruct {
     char myChars[10];
-    int 3DintArray [2][3][4];
+    int intArray3D[2][3][4];
     long myLong;
 };
 
 FTIT_complexType myStructDef;
 myStructDef.length = 3;
 myStructDef.size = sizeof(myStruct);
-sprintf(myStructDef.name, "myStruct");
+sprintf(myStructDef.name, "my_complex_struct");
 
 myStructDef.field[0].type = &FTI_CHAR;
 myStructDef.field[0].offset = F_OFFSET(myStruct, myChars);
 myStructDef.field[0].rank = 1;
 myStructDef.field[0].dimLength[0] = 10;
-sprintf(myStructDef.field[0].name, "myChars");
+sprintf(myStructDef.field[0].name, "my_sweet_chars");
 
 myStructDef.field[1].type = &FTI_INTG;
-myStructDef.field[1].offset = F_OFFSET(myStruct, 3DintArray);
+myStructDef.field[1].offset = F_OFFSET(myStruct, intArray3D);
 myStructDef.field[1].rank = 3;
 myStructDef.field[1].dimLength[0] = 2;
 myStructDef.field[1].dimLength[1] = 3;
 myStructDef.field[1].dimLength[2] = 4;
-sprintf(myStructDef.field[1].name, "3DintArray");
+sprintf(myStructDef.field[1].name, "3D_int_array");
 
 myStructDef.field[2].type = &FTI_LONG;
 myStructDef.field[2].offset = F_OFFSET(myStruct, myLong);
 myStructDef.field[2].rank = 1;
 myStructDef.field[2].dimLength[0] = 1;
-sprintf(myStructDef.field[2].name, "myLong");
+sprintf(myStructDef.field[2].name, "my_long");
+```
+#### Graphical representation of FTIT_complexType myStructDef:
+![FTIT_complexType](https://github.com/leobago/fti/blob/hdf5support/doc/FTIT_complexType.png)
+  
+#### Differences between Init vs InitWithNames and Protect vs ProtectWithNames:
+```C
+struct myStruct example;
+sprintf(example.myChars, "simplestr");
+int i, j, k;
+for (i = 0; i < 2; i++)
+    for (j = 0; j < 3; j++)
+        for(k = 0; k < 4; k++)
+           example.intArray3D[i][j][k] = 100 * i  + 10 * j + k;
+example.myLong = 1234560;
+```
+##### Init and protect without names:
 
+```C
+FTIT_type myStructInfo;
+FTI_InitComplexType(&myStructInfo , &myStructDef);
+FTI_Protect(1, &example, 1, myStructInfo);
+```
+
+OUTPUT:
+```diff
+HDF5 "Type0.h5" {
+GROUP "/" {
+   GROUP "dataset" {
+      DATASET "Dataset_1" {
+         DATATYPE  "/datatype/my_complex_struct"
+         DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
+         DATA {
+         (0): {
+               [ 115, 105, 109, 112, 108, 101, 115, 116, 114, 0 ],
+               [ 0, 1, 2, 3,
+                  10, 11, 12, 13,
+                  20, 21, 22, 23,
+                  100, 101, 102, 103,
+                  110, 111, 112, 113,
+                  120, 121, 122, 123 ],
+               1234560
+            }
+         }
+      }
+   }
+   GROUP "datatype" {
+      DATATYPE "my_complex_struct" H5T_COMPOUND {
+         H5T_ARRAY { [10] H5T_STD_I8LE } "T0";
+         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "T1";
+         H5T_STD_I64LE "T2";
+      }
+   }
+}
+}
+```
+
+##### Init with names, protect without name:
+
+```C
 FTIT_type myStructInfo;
 FTI_InitComplexTypeWithNames(&myStructInfo , &myStructDef);
+FTI_Protect(1, &example, 1, myStructInfo);
 ```
-Graphical interpretation of FTIT_complexType myStructDef:
-![FTIT_complexType](https://github.com/leobago/fti/blob/hdf5support/doc/FTIT_complexType.png)
+
+OUTPUT:
+```diff
+HDF5 "Type1.h5" {
+GROUP "/" {
+   GROUP "dataset" {
+      DATASET "Dataset_1" {
+         DATATYPE  "/datatype/my_complex_struct"
+         DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
+         DATA {
+         (0): {
+               [ 115, 105, 109, 112, 108, 101, 115, 116, 114, 0 ],
+               [ 0, 1, 2, 3,
+                  10, 11, 12, 13,
+                  20, 21, 22, 23,
+                  100, 101, 102, 103,
+                  110, 111, 112, 113,
+                  120, 121, 122, 123 ],
+               1234560
+            }
+         }
+      }
+   }
+   GROUP "datatype" {
+      DATATYPE "my_complex_struct" H5T_COMPOUND {
+         H5T_ARRAY { [10] H5T_STD_I8LE } "my_sweet_chars";
+         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "3D_int_array";
+         H5T_STD_I64LE "my_long";
+      }
+   }
+}
+}
+```
+##### Init and protect with names:
+
+```C
+FTIT_type myStructInfo;
+FTI_InitComplexTypeWithNames(&myStructInfo , &myStructDef);
+FTI_ProtectWithName(1, &example, 1, myStructInfo, "example");
+```
+
+OUTPUT:
+```diff
+HDF5 "Type2.h5" {
+GROUP "/" {
+   GROUP "dataset" {
++      DATASET "example" {
++         DATATYPE  "/datatype/my_complex_struct"
+         DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
+         DATA {
+         (0): {
+               [ 115, 105, 109, 112, 108, 101, 115, 116, 114, 0 ],
+               [ 0, 1, 2, 3,
+                  10, 11, 12, 13,
+                  20, 21, 22, 23,
+                  100, 101, 102, 103,
+                  110, 111, 112, 113,
+                  120, 121, 122, 123 ],
+               1234560
+            }
+         }
+      }
+   }
+   GROUP "datatype" {
++      DATATYPE "my_complex_struct" H5T_COMPOUND {
++         H5T_ARRAY { [10] H5T_STD_I8LE } "my_sweet_chars";
++         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "3D_int_array";
++         H5T_STD_I64LE "my_long";
+      }
+   }
+}
+}
+```
+##### Init without names, protect with name:
+
+```C
+FTIT_type myStructInfo;
+FTI_InitComplexTypeWithNames(&myStructInfo , &myStructDef);
+FTI_ProtectWithName(1, &example, 1, myStructInfo, "example");
+```
+
+OUTPUT:
+```diff
+HDF5 "Type3.h5" {
+GROUP "/" {
+   GROUP "dataset" {
+      DATASET "example" {
+         DATATYPE  "/datatype/my_complex_struct"
+         DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
+         DATA {
+         (0): {
+               [ 115, 105, 109, 112, 108, 101, 115, 116, 114, 0 ],
+               [ 0, 1, 2, 3,
+                  10, 11, 12, 13,
+                  20, 21, 22, 23,
+                  100, 101, 102, 103,
+                  110, 111, 112, 113,
+                  120, 121, 122, 123 ],
+               1234560
+            }
+         }
+      }
+   }
+   GROUP "datatype" {
+      DATATYPE "my_complex_struct" H5T_COMPOUND {
+         H5T_ARRAY { [10] H5T_STD_I8LE } "T0";
+         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "T1";
+         H5T_STD_I64LE "T2";
+      }
+   }
+}
+}
+```
