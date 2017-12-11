@@ -409,6 +409,34 @@ struct myStruct {
     int 3DintArray [2][3][4];
     long myLong;
 };
+
+FTIT_complexType myStructDef;
+myStructDef.length = 3;
+myStructDef.size = sizeof(myStruct);
+sprintf(myStructDef.name, "myStruct");
+
+myStructDef.field[0].type = &FTI_CHAR;
+myStructDef.field[0].offset = F_OFFSET(myStruct, myChars);
+myStructDef.field[0].rank = 1;
+myStructDef.field[0].dimLength[0] = 10;
+sprintf(myStructDef.field[0].name, "myChars");
+
+myStructDef.field[1].type = &FTI_INTG;
+myStructDef.field[1].offset = F_OFFSET(myStruct, 3DintArray);
+myStructDef.field[1].rank = 3;
+myStructDef.field[1].dimLength[0] = 2;
+myStructDef.field[1].dimLength[1] = 3;
+myStructDef.field[1].dimLength[2] = 4;
+sprintf(myStructDef.field[1].name, "3DintArray");
+
+myStructDef.field[2].type = &FTI_LONG;
+myStructDef.field[2].offset = F_OFFSET(myStruct, myLong);
+myStructDef.field[2].rank = 1;
+myStructDef.field[2].dimLength[0] = 1;
+sprintf(myStructDef.field[2].name, "myLong");
+
+FTIT_type myStructInfo;
+FTI_InitComplexTypeWithNames(&myStructInfo , &myStructDef);
 ```
-TODO
+Graphical interpretation of FTIT_complexType myStructDef:
 ![FTIT_complexType](https://github.com/leobago/fti/blob/hdf5support/doc/FTIT_complexType.png)
