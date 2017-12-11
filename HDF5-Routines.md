@@ -458,7 +458,7 @@ FTI_Protect(1, &example, 1, myStructInfo);
 ```
 
 OUTPUT:
-```diff
+```
 HDF5 "Type0.h5" {
 GROUP "/" {
    GROUP "dataset" {
@@ -499,7 +499,7 @@ FTI_Protect(1, &example, 1, myStructInfo);
 ```
 
 OUTPUT:
-```diff
+```
 HDF5 "Type1.h5" {
 GROUP "/" {
    GROUP "dataset" {
@@ -539,12 +539,12 @@ FTI_ProtectWithName(1, &example, 1, myStructInfo, "example");
 ```
 
 OUTPUT:
-```diff
+```
 HDF5 "Type2.h5" {
 GROUP "/" {
    GROUP "dataset" {
-+      DATASET "example" {
-+         DATATYPE  "/datatype/my_complex_struct"
+      DATASET "example" {
+         DATATYPE  "/datatype/my_complex_struct"
          DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
          DATA {
          (0): {
@@ -561,10 +561,10 @@ GROUP "/" {
       }
    }
    GROUP "datatype" {
-+      DATATYPE "my_complex_struct" H5T_COMPOUND {
-+         H5T_ARRAY { [10] H5T_STD_I8LE } "my_sweet_chars";
-+         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "3D_int_array";
-+         H5T_STD_I64LE "my_long";
+      DATATYPE "my_complex_struct" H5T_COMPOUND {
+         H5T_ARRAY { [10] H5T_STD_I8LE } "my_sweet_chars";
+         H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "3D_int_array";
+         H5T_STD_I64LE "my_long";
       }
    }
 }
@@ -579,7 +579,7 @@ FTI_ProtectWithName(1, &example, 1, myStructInfo, "example");
 ```
 
 OUTPUT:
-```diff
+```
 HDF5 "Type3.h5" {
 GROUP "/" {
    GROUP "dataset" {
