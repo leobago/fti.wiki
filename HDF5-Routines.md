@@ -348,7 +348,7 @@ FTI_Protect(1, &someVariable, structAinfo);
 [:arrow_up: Top](hdf5-routines)  
 
 > * Stores metadata concerning the variable to protect.
-> * Names of variables are given by user.
+> * Name of a variable is given by user.
 
 **DEFINITION**  
   
