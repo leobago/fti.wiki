@@ -317,7 +317,7 @@ FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
 [:arrow_up: Top](hdf5-routines)  
 
 > * Stores metadata concerning the variable to protect.
-> * Names of variables are generated automatically.
+> * Name of a variable is generated automatically.
 
 **DESCRIPTION**
 
