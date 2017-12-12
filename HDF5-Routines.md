@@ -413,17 +413,17 @@ struct myStruct {
 
 FTIT_complexType myStructDef;
 myStructDef.length = 3;
-myStructDef.size = sizeof(myStruct);
+myStructDef.size = sizeof(struct myStruct);
 sprintf(myStructDef.name, "my_complex_struct");
 
 myStructDef.field[0].type = &FTI_CHAR;
-myStructDef.field[0].offset = F_OFFSET(myStruct, myChars);
+myStructDef.field[0].offset = F_OFFSET(struct myStruct, myChars);
 myStructDef.field[0].rank = 1;
 myStructDef.field[0].dimLength[0] = 10;
 sprintf(myStructDef.field[0].name, "my_sweet_chars");
 
 myStructDef.field[1].type = &FTI_INTG;
-myStructDef.field[1].offset = F_OFFSET(myStruct, intArray3D);
+myStructDef.field[1].offset = F_OFFSET(struct myStruct, intArray3D);
 myStructDef.field[1].rank = 3;
 myStructDef.field[1].dimLength[0] = 2;
 myStructDef.field[1].dimLength[1] = 3;
@@ -431,7 +431,7 @@ myStructDef.field[1].dimLength[2] = 4;
 sprintf(myStructDef.field[1].name, "3D_int_array");
 
 myStructDef.field[2].type = &FTI_LONG;
-myStructDef.field[2].offset = F_OFFSET(myStruct, myLong);
+myStructDef.field[2].offset = F_OFFSET(struct myStruct, myLong);
 myStructDef.field[2].rank = 1;
 myStructDef.field[2].dimLength[0] = 1;
 sprintf(myStructDef.field[2].name, "my_long");
