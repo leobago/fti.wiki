@@ -14,6 +14,7 @@
 `FTIT_type` : This type allows handling data structures.  
 `FTIT_complexType` : This type allows creating complex datatypes.
 ```C
+#### FTIT_complexType definition:
 typedef struct FTIT_complexType {
     FTIT_typeField      field[FTI_BUFS]; // Fields of the complex type.
     char                name[FTI_BUFS];  // Name of the complex type.
