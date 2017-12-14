@@ -1,5 +1,5 @@
 [FTI HDF5 Datatypes](HDF5-Routines#fti-hdf5-datatypes)  
-[FTI macros](HDF-5Routines#f_offset)  
+[FTI macros](HDF5-Routines#fti-macros)  
 [FTI_InitType](HDF5-Routines#fti_inittype)  
 [FTI_InitSimpleType](HDF5-Routines#fti_initsimpletype)  
 [FTI_InitSimpleTypeWithNames](HDF5-Routines#fti_initsimpletypewithnames)  
@@ -34,7 +34,7 @@ typedef struct FTIT_typeField {
 
 ---------------------------------
 
-### FTI MACROS
+### FTI macros
 
 [:arrow_up: Top](hdf5-routines)
 `F_OFFSET` : This macro should be used to calculate the offset of the field in a structure.
