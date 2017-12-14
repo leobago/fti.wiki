@@ -39,7 +39,7 @@ typedef struct FTIT_typeField {
 
 **DESCRIPTION**
 
-`FTI_InitType` initializes a FTI data-type that will be treated as binary data in hdf5 file (see: [FTI_InitType](api-reference#fti_inittype) for more details).
+`FTI_InitType` initializes a FTI data-type that will be treated as binary data in hdf5 file (see: [FTI_InitType](api-reference#fti_inittype) for more information).
 
 **EXAMPLE**
 
@@ -321,7 +321,7 @@ FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
 
 **DESCRIPTION**
 
-`FTI_Protect` (see: [FTI_Protect](api-reference#fti_protect) for details) is used to add data fields to the list of protected variables.
+`FTI_Protect` (see: [FTI_Protect](api-reference#fti_protect) for more information) is used to add data fields to the list of protected variables.
 
 **EXAMPLE**
 
