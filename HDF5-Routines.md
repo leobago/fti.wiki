@@ -35,8 +35,9 @@ typedef struct FTIT_typeField {
 ---------------------------------
 
 ### FTI macros
-
-[:arrow_up: Top](hdf5-routines)
+  
+[:arrow_up: Top](hdf5-routines)  
+  
 `F_OFFSET` : This macro should be used to calculate the offset of the field in a structure.
 ```C
 #define F_OFFSET(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
