@@ -475,7 +475,7 @@ HDF5 "Type0.h5" {
 GROUP "/" {
    GROUP "dataset" {
       DATASET "Dataset_1" {
-         DATATYPE  "/datatype/my_complex_struct"
+         DATATYPE  "/datatype/Type11"
          DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
          DATA {
          (0): {
@@ -492,7 +492,7 @@ GROUP "/" {
       }
    }
    GROUP "datatype" {
-      DATATYPE "my_complex_struct" H5T_COMPOUND {
+      DATATYPE "Type11" H5T_COMPOUND {
          H5T_ARRAY { [10] H5T_STD_I8LE } "T0";
          H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "T1";
          H5T_STD_I64LE "T2";
@@ -596,7 +596,7 @@ HDF5 "Type3.h5" {
 GROUP "/" {
    GROUP "dataset" {
       DATASET "example" {
-         DATATYPE  "/datatype/my_complex_struct"
+         DATATYPE  "/datatype/Type11"
          DATASPACE  SIMPLE { ( 1 ) / ( 1 ) }
          DATA {
          (0): {
@@ -613,7 +613,7 @@ GROUP "/" {
       }
    }
    GROUP "datatype" {
-      DATATYPE "my_complex_struct" H5T_COMPOUND {
+      DATATYPE "Type11" H5T_COMPOUND {
          H5T_ARRAY { [10] H5T_STD_I8LE } "T0";
          H5T_ARRAY { [2][3][4] H5T_STD_I32LE } "T1";
          H5T_STD_I64LE "T2";
@@ -621,4 +621,5 @@ GROUP "/" {
    }
 }
 }
+
 ```
