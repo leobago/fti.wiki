@@ -1,5 +1,5 @@
 [FTI HDF5 Datatypes](HDF5-Routines#fti-hdf5-datatypes)  
-[FTI MACROS](HDF-5Routines#f_offset)
+[FTI MACROS](HDF-5Routines#f_offset)  
 [FTI_InitType](HDF5-Routines#fti_inittype)  
 [FTI_InitSimpleType](HDF5-Routines#fti_initsimpletype)  
 [FTI_InitSimpleTypeWithNames](HDF5-Routines#fti_initsimpletypewithnames)  
