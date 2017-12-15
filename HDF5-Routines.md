@@ -105,12 +105,14 @@ typedef struct A {
 } A;
 
 FTIT_complexType structAdef;
-structAdef.field[0].type = &FTI_INTG;
-structAdef.field[1].type = &FTI_INTG;
-structAdef.field[0].offset = F_OFFSET(A, a);
-structAdef.field[1].offset = F_OFFSET(A, b);
 structAdef.length = 2;
 structAdef.size = sizeof(A);
+
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[1].offset = F_OFFSET(A, b);
 
 FTIT_type structAinfo;
 FTI_InitSimpleType(&structAinfo , &structAdef);
@@ -156,15 +158,17 @@ typedef struct A {
 } A;
 
 FTIT_complexType structAdef;
-structAdef.field[0].type = &FTI_INTG;
-structAdef.field[1].type = &FTI_INTG;
-structAdef.field[0].offset = F_OFFSET(A, a);
-structAdef.field[1].offset = F_OFFSET(A, b);
-sprintf(structAdef.field[0].name, "int a");
-sprintf(structAdef.field[1].name, "int b");
-sprintf(structAdef.name, "struct A");
 structAdef.length = 2;
 structAdef.size = sizeof(A);
+sprintf(structAdef.name, "struct A");
+
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+sprintf(structAdef.field[0].name, "int a");
+
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[1].offset = F_OFFSET(A, b);
+sprintf(structAdef.field[1].name, "int b");
 
 FTIT_type structAinfo;
 FTI_InitSimpleTypeWithNames(&structAinfo , &structAdef);
@@ -215,29 +219,32 @@ typedef struct B {
 } B;
 
 FTIT_complexType structAdef;
-structAdef.field[0].type = &FTI_INTG;
-structAdef.field[1].type = &FTI_INTG;
-structAdef.field[0].offset = F_OFFSET(A, a);
-structAdef.field[1].offset = F_OFFSET(A, b);
-
 structAdef.length = 2;
 structAdef.size = sizeof(A);
+
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[1].offset = F_OFFSET(A, b);
 
 FTIT_type structAinfo;
 FTI_InitSimpleType(&structAinfo , &structAdef);
 
 FTIT_complexType structBdef;
-structBdef.field[0].type = &structAinfo;
-structBdef.field[1].type = &FTI_INTG;
-structBdef.field[0].offset = F_OFFSET(B, structA);
-structBdef.field[1].offset = F_OFFSET(B, c);
-structBdef.field[0].rank = 1;
-structBdef.field[1].rank = 2;
-structBdef.field[0].dimLength[0] = 1;
-structBdef.field[1].dimLength[0] = 5;
-structBdef.field[1].dimLength[1] = 4;
 structBdef.length = 2;
 structBdef.size = sizeof(B);
+
+structBdef.field[0].type = &structAinfo;
+structBdef.field[0].offset = F_OFFSET(B, structA);
+structBdef.field[0].rank = 1;
+structBdef.field[0].dimLength[0] = 1;
+
+structBdef.field[1].type = &FTI_INTG;
+structBdef.field[1].offset = F_OFFSET(B, c);
+structBdef.field[1].rank = 2;
+structBdef.field[1].dimLength[0] = 5;
+structBdef.field[1].dimLength[1] = 4;
 
 FTIT_type structBinfo;
 FTI_InitComplexType(&structBinfo , &structBdef);
@@ -288,34 +295,38 @@ typedef struct B {
 } B;
 
 FTIT_complexType structAdef;
-structAdef.field[0].type = &FTI_INTG;
-structAdef.field[1].type = &FTI_INTG;
-structAdef.field[0].offset = F_OFFSET(A, a);
-structAdef.field[1].offset = F_OFFSET(A, b);
-sprintf(structAdef.field[0].name, "int a");
-sprintf(structAdef.field[1].name, "int b");
-sprintf(structAdef.name, "struct A");
 structAdef.length = 2;
 structAdef.size = sizeof(A);
+sprintf(structAdef.name, "struct A");
+
+structAdef.field[0].type = &FTI_INTG;
+structAdef.field[0].offset = F_OFFSET(A, a);
+sprintf(structAdef.field[0].name, "int a");
+
+structAdef.field[1].type = &FTI_INTG;
+structAdef.field[1].offset = F_OFFSET(A, b);
+sprintf(structAdef.field[1].name, "int b");
 
 FTIT_type structAinfo;
 FTI_InitSimpleTypeWithNames(&structAinfo , &structAdef);
 
 FTIT_complexType structBdef;
-structBdef.field[0].type = &structAinfo;
-structBdef.field[1].type = &FTI_INTG;
-structBdef.field[0].offset = F_OFFSET(B, structA);
-structBdef.field[1].offset = F_OFFSET(B, c);
-structBdef.field[0].rank = 1;
-structBdef.field[1].rank = 2;
-structBdef.field[0].dimLength[0] = 1;
-structBdef.field[1].dimLength[0] = 5;
-structBdef.field[1].dimLength[1] = 4;
-sprintf(structBdef.field[0].name, "A structA");
-sprintf(structBdef.field[1].name, "int c");
-sprintf(structBdef.name, "struct B");
 structAdef.length = 2;
 structAdef.size = sizeof(B);
+sprintf(structBdef.name, "struct B");
+
+structBdef.field[0].type = &structAinfo;
+structBdef.field[0].offset = F_OFFSET(B, structA);
+structBdef.field[0].rank = 1;
+structBdef.field[0].dimLength[0] = 1;
+sprintf(structBdef.field[0].name, "A structA");
+
+structBdef.field[1].type = &FTI_INTG;
+structBdef.field[1].offset = F_OFFSET(B, c);
+structBdef.field[1].rank = 2;
+structBdef.field[1].dimLength[0] = 5;
+structBdef.field[1].dimLength[1] = 4;
+sprintf(structBdef.field[1].name, "int c");
 
 FTIT_type structBinfo;
 FTI_InitComplexTypeWithNames(&structBinfo , &structBdef);
