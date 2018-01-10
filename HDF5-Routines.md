@@ -49,7 +49,7 @@ FTI_InitType(&structAinfo , sizeof(A));
  
 **DEFINITION**  
 ```C
-int FTI_InitComplexType ( FTIT_type *newType, FTIT_complexType *typeDefinition )
+int FTI_InitComplexType ( FTIT_type *newType, FTIT_complexType *typeDefinition, int length, size_t size, char* name )
 ```
 **INPUT**  
 
@@ -112,6 +112,104 @@ structBdef.field[1].dimLength[1] = 4;
 
 FTIT_type structBinfo;
 FTI_InitComplexType(&structBinfo , &structBdef);
+```
+
+---------------------------------
+
+### FTI_AddSimpleField  
+
+[:arrow_up: Top](hdf5-routines)  
+
+> * Adds information about a field to a type definition.
+> * Simple field is a field that isn't an array.
+
+**DEFINITION**  
+```C
+void FTI_AddSimpleField ( FTIT_complexType* typeDefinition, FTIT_type* ftiType, size_t offset, int id, char* name )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTIT_complexType *</b> typeDefinition</code>    | The definition of the data-type to add field  | 
+| <code><b>FTIT_type *</b> ftiType</code>  | The definition of the data-type to be initialized  |
+| <code><b>size_t</b> offset</code>    | Offset of the field in the datatype    | 
+| <code><b>int</b> id</code>  | Id of the field (number of the field in the struct)  |
+| <code><b>char *</b> name</code>  | Name of the field in hdf5file.  |
+
+**DESCRIPTION**
+
+`FTI_AddSimpleField` adds information about a simple field in complex datatype to a type definition.
+If user pass `NULL` to `name` then default name is used.
+If given id was previously added, the field with that id is updated.
+
+**EXAMPLE**
+
+```C
+typedef struct A {
+    int a;
+    int b;
+} A;
+
+FTIT_complexType structAdef;
+
+FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, a), 0, "int a");
+FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, b), 1, "int b");
+
+FTIT_type structAinfo;
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
+
+```
+
+---------------------------------
+
+### FTI_AddComplexField  
+
+[:arrow_up: Top](hdf5-routines)  
+
+> * Adds information about a field to a type definition.
+> * Complex field is a field that is an array.
+ 
+**DEFINITION**  
+```C
+void FTI_AddComplexField ( FTIT_complexType* typeDefinition, FTIT_type* ftiType, size_t offset, int rank, int* dimLength, int id, char* name )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTIT_complexType *</b> typeDefinition</code>    | The definition of the data-type to add field  | 
+| <code><b>FTIT_type *</b> ftiType</code>  | The definition of the data-type to be initialized  |
+| <code><b>size_t</b> offset</code>    | Offset of the field in the datatype    | 
+| <code><b>int</b> rank</code>    | Number of dimensions    | 
+| <code><b>int *</b> dimLength</code>    | Length of each dimension    | 
+| <code><b>int</b> id</code>  | Id of the field (number of the field in the struct)  |
+| <code><b>char *</b> name</code>  | Name of the field in hdf5file.  |
+
+**DESCRIPTION**
+
+`FTI_AddComplexField` adds information about a complex field in complex datatype to a type definition.
+Complex field is a field that is an array.
+If user pass `NULL` to `name` then default name is used.
+If given id was previously added, the field with that id is updated.
+
+**EXAMPLE**
+
+```C
+typedef struct A {
+    int a;
+    int b[5][4];
+} A;
+
+FTIT_complexType structAdef;
+
+FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, a), 0, "int a");
+int dimLength[] = {5, 4};
+FTI_AddComplexField(&structAdef, %FTI_INTG, F_OFFSET(A, b), 2, &dimLength, 1, "int array b");
+
+FTIT_type structAinfo;
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
+
 ```
 
 ---------------------------------
