@@ -139,8 +139,8 @@ typedef struct A {
 
 FTIT_complexType structAdef;
 
-FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, a), 0, "int a");
-FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, b), 1, "int b");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, a), 0, "int a");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, b), 1, "int b");
 
 FTIT_type structAinfo;
 FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
@@ -189,9 +189,9 @@ typedef struct A {
 
 FTIT_complexType structAdef;
 
-FTI_AddSimpleField(&structAdef, %FTI_INTG, F_OFFSET(A, a), 0, "int a");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, a), 0, "int a");
 int dimLength[] = {5, 4};
-FTI_AddComplexField(&structAdef, %FTI_INTG, F_OFFSET(A, b), 2, &dimLength, 1, "int array b");
+FTI_AddComplexField(&structAdef, $FTI_INTG, F_OFFSET(A, b), 2, &dimLength, 1, "int array b");
 
 FTIT_type structAinfo;
 FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
