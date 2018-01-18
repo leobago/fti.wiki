@@ -1,4 +1,3 @@
-[FTI macros](HDF5-Routines#fti-macros)  
 [FTI_InitType](HDF5-Routines#fti_inittype)   
 [FTI_InitComplexType](HDF5-Routines#fti_initcomplextype)  
 [FTI_AddSimpleField](HDF5-Routines#fti_addsimplefield)  
@@ -7,16 +6,6 @@
 [FTI_ProtectWithName](HDF5-Routines#fti_protectwithname)  
 [HDF5 struct example](HDF5-Routines#hdf5-struct-example)  
   
-### FTI macros
-  
-[:arrow_up: Top](hdf5-routines)  
-  
-`F_OFFSET` : This macro should be used to calculate the offset of the field in a structure.
-```C
-#define F_OFFSET(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
-```
----------------------------------
-
 ### FTI_InitType  
 
 [:arrow_up: Top](hdf5-routines)  
@@ -85,16 +74,16 @@ typedef struct B {
 } B;
 
 FTIT_complexType structAdef;
-addSimpleField(&structAdef, &FTI_INTG, F_OFFSET(A, a), 0, "int a");
-addSimpleField(&structAdef, &FTI_INTG, F_OFFSET(A, b), 1, "int b");
+addSimpleField(&structAdef, &FTI_INTG, offsetof(A, a), 0, "int a");
+addSimpleField(&structAdef, &FTI_INTG, offsetof(A, b), 1, "int b");
 
 FTIT_type structAinfo;
 FTI_InitComplexType(&structAinfo , &structAdef), 2, sizeof(A), "struct A");
 
 FTIT_complexType structBdef;
-addSimpleField(&structBdef, &structAinfo, F_OFFSET(B, structA), 0, "A structA");
+addSimpleField(&structBdef, &structAinfo, offsetof(B, structA), 0, "A structA");
 int dimLength[] = {5, 4};
-addComplexField(&structBdef, &FTI_INTG, F_OFFSET(B, c), 2, dimLength, 1, "int array c");
+addComplexField(&structBdef, &FTI_INTG, offsetof(B, c), 2, dimLength, 1, "int array c");
 
 FTIT_type structBinfo;
 FTI_InitComplexType(&structBinfo , &structBdef, 2, sizeof(B), "struct B");
@@ -139,8 +128,8 @@ typedef struct A {
 
 FTIT_complexType structAdef;
 
-FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, a), 0, "int a");
-FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, b), 1, "int b");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, offsetof(A, a), 0, "int a");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, offsetof(A, b), 1, "int b");
 
 FTIT_type structAinfo;
 FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
@@ -189,9 +178,9 @@ typedef struct A {
 
 FTIT_complexType structAdef;
 
-FTI_AddSimpleField(&structAdef, $FTI_INTG, F_OFFSET(A, a), 0, "int a");
+FTI_AddSimpleField(&structAdef, $FTI_INTG, offsetof(A, a), 0, "int a");
 int dimLength[] = {5, 4};
-FTI_AddComplexField(&structAdef, $FTI_INTG, F_OFFSET(A, b), 2, &dimLength, 1, "int array b");
+FTI_AddComplexField(&structAdef, $FTI_INTG, offsetof(A, b), 2, &dimLength, 1, "int array b");
 
 FTIT_type structAinfo;
 FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
@@ -303,14 +292,14 @@ FTIT_complexType myStructDef;
 int dimLength[3];
 
 dimLength[0] = 10;
-addComplexField(&myStructDef, &FTI_CHAR, F_OFFSET(struct myStruct, myChars), 1, dimLength, 0, "my_sweet_chars");
+addComplexField(&myStructDef, &FTI_CHAR, offsetof(struct myStruct, myChars), 1, dimLength, 0, "my_sweet_chars");
 
 dimLength[0] = 2;
 dimLength[1] = 3;
 dimLength[2] = 4;
-addComplexField(&myStructDef, &FTI_INTG, F_OFFSET(struct myStruct, intArray3D), 3, dimLength, 1, "3D_int_array");
+addComplexField(&myStructDef, &FTI_INTG, offsetof(struct myStruct, intArray3D), 3, dimLength, 1, "3D_int_array");
 
-addSimpleField(&myStructDef, &FTI_LONG, F_OFFSET(struct myStruct, myLong), 2, "my_long");
+addSimpleField(&myStructDef, &FTI_LONG, offsetof(struct myStruct, myLong), 2, "my_long");
 
 FTIT_type myStructInfo;
 InitComplexType(&myStructInfo, &myStructDef, 3, sizeof(struct myStruct), "my_complex_struct");
