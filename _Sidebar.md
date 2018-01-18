@@ -4,6 +4,7 @@
 ### [Compilation](Compilation)  
 ### [API Reference](API-Reference)   
 ### [Fortran API Reference](Fortran-API-Reference)   
+### [HDF5 Routines](HDF5-Routines)   
 ### [Configuration](Configuration)  
 ### [Configuration Examples](Configuration-Examples)  
 ### [Examples](Examples)  
