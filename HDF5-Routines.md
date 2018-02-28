@@ -3,7 +3,7 @@
 [FTI_AddSimpleField](HDF5-Routines#fti_addsimplefield)  
 [FTI_AddComplexField](HDF5-Routines#fti_addcomplexfield)  
 [FTI_InitGroup](HDF5-Routines#fti_initgroup)  
-[FTI_RenameGroup](HDF5-Routines#fti_renamegroup)
+[FTI_RenameGroup](HDF5-Routines#fti_renamegroup)  
 [FTI_DefineDataset](HDF5-Routines#fti_definedataset)  
 [FTI_Protect](HDF5-Routines#fti_protect)  
 [FTI_ProtectWithName](HDF5-Routines#fti_protectwithname)  
