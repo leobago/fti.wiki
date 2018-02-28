@@ -2,6 +2,9 @@
 [FTI_InitComplexType](HDF5-Routines#fti_initcomplextype)  
 [FTI_AddSimpleField](HDF5-Routines#fti_addsimplefield)  
 [FTI_AddComplexField](HDF5-Routines#fti_addcomplexfield)  
+[FTI_InitGroup](HDF5-Routines#fti_initgroup)  
+[FTI_RenameGroup](HDF5-Routines#fti_renamegroup)
+[FTI_DefineDataset](HDF5-Routines#fti_definedataset)  
 [FTI_Protect](HDF5-Routines#fti_protect)  
 [FTI_ProtectWithName](HDF5-Routines#fti_protectwithname)  
 [HDF5 struct example](HDF5-Routines#hdf5-struct-example)  
@@ -78,7 +81,7 @@ addSimpleField(&structAdef, &FTI_INTG, offsetof(A, a), 0, "int a");
 addSimpleField(&structAdef, &FTI_INTG, offsetof(A, b), 1, "int b");
 
 FTIT_type structAinfo;
-FTI_InitComplexType(&structAinfo , &structAdef), 2, sizeof(A), "struct A");
+FTI_InitComplexType(&structAinfo , &structAdef), 2, sizeof(A), "struct A", NULL);
 
 FTIT_complexType structBdef;
 addSimpleField(&structBdef, &structAinfo, offsetof(B, structA), 0, "A structA");
@@ -86,7 +89,7 @@ int dimLength[] = {5, 4};
 addComplexField(&structBdef, &FTI_INTG, offsetof(B, c), 2, dimLength, 1, "int array c");
 
 FTIT_type structBinfo;
-FTI_InitComplexType(&structBinfo , &structBdef, 2, sizeof(B), "struct B");
+FTI_InitComplexType(&structBinfo , &structBdef, 2, sizeof(B), "struct B", NULL);
 ```
 
 ---------------------------------
@@ -132,7 +135,7 @@ FTI_AddSimpleField(&structAdef, $FTI_INTG, offsetof(A, a), 0, "int a");
 FTI_AddSimpleField(&structAdef, $FTI_INTG, offsetof(A, b), 1, "int b");
 
 FTIT_type structAinfo;
-FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A", NULL);
 
 ```
 
@@ -183,7 +186,119 @@ int dimLength[] = {5, 4};
 FTI_AddComplexField(&structAdef, $FTI_INTG, offsetof(A, b), 2, &dimLength, 1, "int array b");
 
 FTIT_type structAinfo;
-FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A", NULL);
+
+```
+
+---------------------------------
+### FTI_InitGroup  
+
+[:arrow_up: Top](hdf5-routines)  
+
+> * Initializes information about a hdf5 group.
+> * If parent is set to `NULL`, parent will be set to the root group.
+ 
+**DEFINITION**  
+```C
+int FTI_InitGroup ( FTIT_H5Group* h5group, char* name, FTIT_H5Group* parent )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTIT_H5Group *</b> h5group</code>    | The definition of the group to add field  | 
+| <code><b>char *</b> name</code>  | Name of the group to be initialized  |
+| <code><b>FTIT_H5Group *</b> parent</code>    | The parent group of the group     | 
+
+**DESCRIPTION**
+
+`FTI_InitGroup` inits a hdf5 group with given name and parent group. If parent group is set to `NULL`, then the root group is the parent of this group.
+
+**EXAMPLE**
+
+```C
+FTIT_H5Group group1;
+FTIT_H5Group group2;
+//root is the parent of group1
+FTI_InitGroup(&group1, "Group 1", NULL);
+//group1 is the parent of group2
+FTI_InitGroup(&group2, "Group 2", &group1);
+
+```
+
+---------------------------------
+### FTI_RenameGroup
+
+[:arrow_up: Top](hdf5-routines)  
+
+> * Renames a group.
+ 
+**DEFINITION**  
+```C
+int FTI_RenameGroup ( FTIT_H5Group* h5group, char* name )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTIT_H5Group *</b> h5group</code>    | Group to change name  | 
+| <code><b>char *</b> name</code>  | New name of the group  |
+
+**DESCRIPTION**
+
+`FTI_RenameGroup` renames given group to the given name.
+
+**EXAMPLE**
+
+```C
+FTIT_H5Group group;
+//group name is "Group"
+FTI_InitGroup(&group, "Group", NULL);
+//group name is now "New name"
+FTI_RenameGroup(&group, "New name");
+
+```
+
+---------------------------------
+### FTI_DefineDataset
+
+[:arrow_up: Top](hdf5-routines)  
+
+> * Defines a dataset.
+ 
+**DEFINITION**  
+```C
+int FTI_DefineDataset ( int id, int rank, int* dimLength, char* name, FTIT_H5Group* h5group )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> id</code>    | Id of the dataset   | 
+| <code><b>int</b> rank</code>    | Rank of the array    | 
+| <code><b>int *</b> dimLength</code>    | Length of each dimension    |
+| <code><b>char *</b> name</code>  | New name of the dataset  | 
+| <code><b>FTIT_H5Group *</b> h5group</code>    | Group of the dataset  | 
+
+
+**DESCRIPTION**
+
+`FTI_DefineDataset` gives FTI all information needed by HDF5 to correctly save the dataset in the checkpoint file. If the h5group is set to `NULL`, dataset is assigned to the root group.
+
+**EXAMPLE**
+
+```C
+int x;
+int y[5][5];
+FTIT_H5Group group;
+FTI_InitGroup(&group, "Group", NULL);
+
+FTI_Protect(1, &x, 1, FTI_INTG);
+FTI_DefineDataset(1, 0, NULL, "single int", NULL);
+
+FTI_Protect(2, &y, 25, FTI_INTG);
+int dimLength[] = {5, 5};
+FTI_DefineDataset(2, 2, dimLength, "single int", &group);
 
 ```
 
@@ -213,7 +328,7 @@ FTIT_type structAinfo;
 .
 .
 .
-FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), NULL);
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), NULL, NULL);
 A someVariable;
 FTI_Protect(1, &someVariable, structAinfo);
 ```
@@ -269,7 +384,7 @@ FTIT_type structAinfo;
 .
 .
 .
-FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A");
+FTI_InitComplexType(&structAinfo , &structAdef, 2, sizeof(A), "struct A", NULL);
 A someVariable;
 FTI_ProtectWithName(1, &someVariable, structAinfo, "someVariable");
 ```
