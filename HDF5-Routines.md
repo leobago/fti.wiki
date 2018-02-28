@@ -417,7 +417,7 @@ addComplexField(&myStructDef, &FTI_INTG, offsetof(struct myStruct, intArray3D), 
 addSimpleField(&myStructDef, &FTI_LONG, offsetof(struct myStruct, myLong), 2, "my_long");
 
 FTIT_type myStructInfo;
-InitComplexType(&myStructInfo, &myStructDef, 3, sizeof(struct myStruct), "my_complex_struct");
+InitComplexType(&myStructInfo, &myStructDef, 3, sizeof(struct myStruct), "my_complex_struct", NULL);
 
 ```
 #### Graphical representation of FTIT_complexType myStructDef:
