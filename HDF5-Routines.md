@@ -209,6 +209,13 @@ int FTI_InitGroup ( FTIT_H5Group* h5group, char* name, FTIT_H5Group* parent )
 | <code><b>FTIT_H5Group *</b> h5group</code>    | The definition of the group to add field  | 
 | <code><b>char *</b> name</code>  | Name of the group to be initialized  |
 | <code><b>FTIT_H5Group *</b> parent</code>    | The parent group of the group     | 
+  
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  |
+| <code><b>FTI_NSCS</b></code>    | No success               |  
 
 **DESCRIPTION**
 
@@ -243,6 +250,12 @@ int FTI_RenameGroup ( FTIT_H5Group* h5group, char* name )
 | -------------------- | ---------------------------------------- |
 | <code><b>FTIT_H5Group *</b> h5group</code>    | Group to change name  | 
 | <code><b>char *</b> name</code>  | New name of the group  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  |  
 
 **DESCRIPTION**
 
@@ -280,6 +293,12 @@ int FTI_DefineDataset ( int id, int rank, int* dimLength, char* name, FTIT_H5Gro
 | <code><b>char *</b> name</code>  | New name of the dataset  | 
 | <code><b>FTIT_H5Group *</b> h5group</code>    | Group of the dataset  | 
 
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>FTI_SCES</b></code>    | Success                  |
+| <code><b>FTI_NSCS</b></code>    | No success               |  
 
 **DESCRIPTION**
 
