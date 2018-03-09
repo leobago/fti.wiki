@@ -9,4 +9,4 @@
 ### [Configuration Examples](Configuration-Examples)  
 ### [Examples](Examples)  
 ### [Applications integrated with FTI](Applications-integrated-with-FTI)  
-### [FTI-FF](FTI-FF-FTI-File-Format) 
+### [FTI-FF](FTI-File-Format) 
