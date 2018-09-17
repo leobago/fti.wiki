@@ -8,13 +8,19 @@
 [ckpt_L2](Configuration#ckpt_L2)     
 [ckpt_L3](Configuration#ckpt_L3)     
 [ckpt_L4](Configuration#ckpt_L4)     
+[dcp_L4](Configuration#dcp_L4)     
 [inline_L2](Configuration#inline_L2)     
 [inline_L3](Configuration#inline_L3)     
 [inline_L4](Configuration#inline_L4)     
 [keep_last_ckpt](Configuration#keep_last_ckpt)     
+[keep_l4_ckpt](Configuration#keep_l4_ckpt)     
 [group_size](Configuration#group_size)     
 [max_synch_intv](Configuration#max_synch_intv)     
 [ckpt_io](Configuration#ckpt_io)     
+[enable_staging](Configuration#enable_staging)     
+[enable_dcp](Configuration#enable_dcp)     
+[dcp_mode](Configuration#dcp_mode)     
+[dcp_block_size](Configuration#dcp_block_size)     
 [verbosity](Configuration#verbosity)     
 [Restart]  
 [failure](Configuration#failure)     
@@ -22,7 +28,10 @@
 [Advanced]  
 [block_size](Configuration#block_size)     
 [transfer_size](Configuration#transfer_size)     
-[mpi_tag](Configuration#mpi_tag)     
+[general_tag](Configuration#general_tag)     
+[ckpt_tag](Configuration#ckpt_tag)     
+[stage_tag](Configuration#stage_tag)     
+[final_tag](Configuration#final_tag)     
 [local_test](Configuration#local_test)     
 [lustre_striping_unit](Configuration#lustre_striping_unit)     
 [lustre_striping_factor](Configuration#lustre_striping_factor)     
@@ -143,6 +152,19 @@
   
 (*default = 11*)  
   
+### dcp_L4
+
+[:arrow_up: Top](configuration)  
+  
+> Here, the user sets the checkpoint frequency of L4 differential checkpoints when using `FTI_Snapshot()`.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <pre><code><b>L4 dCP intv. (int \>= 0)</b></code></pre>  | L4 dCP checkpointing interval in minutes  |
+| <code><b>0</b></code>  | Disable L4 dCP checkpointing |
+  
+(*default = 0*)  
+  
 ### inline_L2
 
 [:arrow_up: Top](configuration)  
@@ -190,8 +212,21 @@
   
 | Value                         |       Meaning                          |
 | ----------------------------- | ---------------------------------------- |
-| <code><b>0</b></code>  | After `FTI_Finalize()`, the meta files and checkpoints will be removed. No checkpoint data will be kept on the PFS or on the local hard drives of the nodes  |
+| <code><b>0</b></code>  | During `FTI_Finalize()`, all checkpoints will be removed (except case 'keep_l4_ckpt=1') |
 | <code><b>1</b></code>  | After `FTI_Finalize()`, the last checkpoint will be kept and stored on the PFS as a L4 checkpoint (notice: Additionally, the setting failure in the configuration file is set to 2. This will lead to a restart from the last checkpoint if the application is executed again) |
+  
+(*default = 0*)  
+  
+### keep_l4_ckpt
+
+[:arrow_up: Top](configuration)  
+  
+> This setting triggers FTI to keep all level 4 checkpoints taken during the execution. The checkpoint files will be saved in [glbl_dir](Configuration#glbl_dir)/l4_archive.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>0</b></code>  | During `FTI_Finalize()`, all checkpoints will be removed (except case 'keep_last_ckpt=1')  |
+| <code><b>1</b></code>  | All level 4 checkpoints taken during the execution, will be stored under `glbl_dir/l4_archive`. This folder will not be deleted during the `FTI_Finalize()` call. |
   
 (*default = 0*)  
   
@@ -230,9 +265,60 @@
 | ----------------------------- | ---------------------------------------- |
 | <code><b>1</b></code>  | POSIX I/O mode  |
 | <code><b>2</b></code>  | MPI-IO I/O mode  |
-| <code><b>3</b></code>  | SIONLib I/O mode  |
+| <code><b>3</b></code>  | FTI-FF I/O mode  |
+| <code><b>4</b></code>  | SIONLib I/O mode  |
+| <code><b>5</b></code>  | HDF5 I/O mode  |
   
 (*default = 1*)  
+  
+### enable_staging
+
+[:arrow_up: Top](configuration)  
+  
+> Enable the staging feature. This feature allows to stage files asynchronously from local (e.g. node local NVMe storage) to the PFS. FTI offers the API functions [FTI_SendFile](API-Reference#fti_sendfile), [FTI_GetStageDir](API-Reference#fti_getstagedir) and [FTI_GetStageStatus](API-Reference#FTI_getstagestatus) for that.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>0</b></code>  | Staging disabled |
+| <code><b>1</b></code>  | Stagin enabled (creation of the staging directory in folde 'ckpt_dir') |
+  
+(*default = 0*)  
+  
+### enable_dcp
+
+[:arrow_up: Top](configuration)  
+  
+> Enable differential checkpointing. In order to use this feature, [ckpt_io](Configuration#ckpt_io) has to be set to 3 (FTI-FF). To trigger differential checkpoints, use either level `FTI_L4_DCP` in [FTI_Checkpoint](API-Reference#fti_checkpoint) or set the interval in [dcp_L4](Configuration#dcp_L4) for usage in [FTI_Snapshot](API-Reference#fti_snapshot).
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>0</b></code>  | dCP disabled |
+| <code><b>1</b></code>  | dCP enabled |
+  
+### dcp_mode
+
+[:arrow_up: Top](configuration)  
+  
+> Set the hash algorithm used for differential checkpointing.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>0</b></code>  | MD5 |
+| <code><b>1</b></code>  | CRC32 |
+  
+(*default = 0*)  
+  
+### dcp_block_size
+
+[:arrow_up: Top](configuration)  
+  
+> Set the desired partition block size for differential checkpointing in bytes. The block size must be within 512 .. `USHRT_MAX` (65535 on most systems). 
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <pre><code><b>b (512 \<= i \<= USHRT_MAX)</b></code></pre>  | block size for dataset partition for dCP |
+  
+(*default = 16384*)  
   
 ### verbosity
 
@@ -308,17 +394,53 @@ The settings in this section, should **ONLY** be changed by advanced users.
   
 (*default = 16*)  
   
-### mpi_tag
+### general_tag
 
 [:arrow_up: Top](configuration)  
   
-> FTI uses a certain tag for the MPI messages. This tag can be set here.
+> FTI uses a certain tags for the MPI messages. The tag for general messages can be set here.
   
 | Value                         |       Meaning                          |
 | ----------------------------- | ---------------------------------------- |
-| <code><b>int</b></code>  | Tag, used for MPI messages within FTI  |
+| <code><b>int</b></code>  | Tag, used for general MPI messages within FTI  |
   
 (*default = 2612*)  
+  
+### ckpt_tag
+
+[:arrow_up: Top](configuration)  
+  
+> FTI uses a certain tags for the MPI messages. The tag for messages related to checkpoint communication can be set here.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>int</b></code>  | Tag, used for MPI messages related to a checkpoint context within FTI  |
+  
+(*default = 711*)  
+  
+### stage_tag
+
+[:arrow_up: Top](configuration)  
+  
+> FTI uses a certain tags for the MPI messages. The tag for messages related to staging communication can be set here.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>int</b></code>  | Tag, used for MPI messages related to a staging context within FTI  |
+  
+(*default = 406*)  
+  
+### final_tag
+
+[:arrow_up: Top](configuration)  
+  
+> FTI uses a certain tags for the MPI messages. The tag for the message to the heads to trigger the end of the execution can be set here.
+  
+| Value                         |       Meaning                          |
+| ----------------------------- | ---------------------------------------- |
+| <code><b>int</b></code>  | Tag, used for the MPI message that marks the end of the execution send from application processes to the heads within FTI  |
+  
+(*default = 3107*)  
   
 ### lustre_striping_unit
 
