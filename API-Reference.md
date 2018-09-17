@@ -497,6 +497,74 @@ else { // res == FTI_DONE
 ```
 ---------------------------------
 
+### FTI_GetStageDir  
+
+[:arrow_up: Top](api-reference)  
+
+> * Returns the local staging directory.  
+
+**DEFINITION**  
+```C
+int FTI_GetStageDir ( char* stageDir, int maxLen )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> maxLen</code>  | The length of the string buffer `stageDir`  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>char *</b> stageDir</code>    | Path to the local staging directory  | 
+
+**DESCRIPTION**
+
+`FTI_GetStageDir` initializes the string `stageDir` with the path to the local stage directory. This is a directory in the local ckpt path, set by the user in the configuration file.
+
+**EXAMPLE**
+
+see example for [FTI_SendFile](API-Reference#fti_sendfile) 
+
+---------------------------------
+
+### FTI_GetStageStatus  
+
+[:arrow_up: Top](api-reference)  
+
+> * Returns the status of the stage request.  
+
+**DEFINITION**  
+```C
+int FTI_GetStageStatus ( int ID )
+```
+**INPUT**  
+
+| Variable             |       What for?                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> ID</code>  | Request ID (returned from [FTI_SendFile](API-Reference#fti_sendfile))  |
+
+**OUTPUT**  
+
+| Value             |       Reason                          |
+| -------------------- | ---------------------------------------- |
+| <code><b>int</b> FTI_SI_PEND</code>    | Head is occupied and request is pending  | 
+| <code><b>int</b> FTI_SI_ACTV</code>    | Head is processing the request  | 
+| <code><b>int</b> FTI_SI_SCES</code>    | Request was successfully processed | 
+| <code><b>int</b> FTI_SI_FAIL</code>    | Request failed  | 
+| <code><b>int</b> FTI_SI_NINI</code>    | Request does not exist or was already processed  | 
+
+**DESCRIPTION**
+
+`FTI_GetStageStatus` queries the status of the staging request. If the request was successful or failed, the function returns the respective status and resets the ID in order to allow the reassignment. I.e., after the function returns `FTI_SI_SCES` or `FTI_SI_FAIL`, a consecutive call with the same ID retuns `FTI_SI_NINI`.  
+
+**EXAMPLE**
+
+see example for [FTI_SendFile](API-Reference#fti_sendfile) 
+
+---------------------------------
+
 ### FTI_SendFile  
 
 [:arrow_up: Top](api-reference)  
