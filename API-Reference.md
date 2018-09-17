@@ -8,11 +8,11 @@
 [FTI_Checkpoint](API-Reference#fti_checkpoint)   
 [FTI_Status](API-Reference#fti_status)  
 [FTI_Recover](API-Reference#fti_recover)   
-[FTI_Snapshot](API-Reference#fti_snapshot) 
-[FTI_GetStageDir](API-Reference#fti_getstagedir)
-[FTI_GetStageStatus](API-Reference#fti_getstagestatus)
-[FTI_SendFile](API-Reference#fti_sendfile)
-[FTI_Finalize](API-Reference#fti_finalize)    
+[FTI_Snapshot](API-Reference#fti_snapshot)   
+[FTI_GetStageDir](API-Reference#fti_getstagedir)  
+[FTI_GetStageStatus](API-Reference#fti_getstagestatus)  
+[FTI_SendFile](API-Reference#fti_sendfile)  
+[FTI_Finalize](API-Reference#fti_finalize)      
    
 ## FTI Datatypes and Constants
 ### FTI Datatypes  
