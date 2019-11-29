@@ -18,12 +18,16 @@ In this page we present a tutorial of FTI.
 
 ## Configure and Install
 1. Create build directory and change into it
-> mkdir build
-> cd build
+```bash
+mkdir build
+cd build
+```
 2. Build FTI
-> cmake -DCMAKE\_INSTALL\_PREFIX:PATH=$(FTI\_INSTALL\_DIR) -DENABLE\_TUTORIAL=1 ..
-> make
-> make install
+```bash
+cmake -DCMAKE\_INSTALL\_PREFIX:PATH=$(FTI\_INSTALL\_DIR) -DENABLE\_TUTORIAL=1 ..
+make
+make install
+```
 
 The flag -DENABLE\_TUTORIAL=1 besides building FTI, will also build the tutorial files
 
