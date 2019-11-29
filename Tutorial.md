@@ -110,4 +110,5 @@ Change into folder ${TUTORIAL\_EXEC}DCP/ and run the execution with ‘make hdDC
 Delete all files under ./local, ./global/ ./meta/ and open file config.DCP.fti with your favorite text editor. Change the following parameters :
 1. ckpt\_io = 3 to ckpt\_io = 1
 2. failure = “x” to failure = 0
+
 The first option changes the file format and the second option indicates that we will do a fresh run (not a recovery). Run the execution with ‘make hdDCP’, do you observe any difference in the timings of the checkpoints?
