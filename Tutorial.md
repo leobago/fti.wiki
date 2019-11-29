@@ -1,6 +1,6 @@
 In this page we present a tutorial of FTI. 
 
-## Installation 
+## A) Installation 
 
 1. Create FTI directory
 ```bash
@@ -43,6 +43,6 @@ make install
 
 The flag -DENABLE\_TUTORIAL=1 besides building FTI, will also build the tutorial files
 
-##Executables tutorial source code and fti library files
+## Executables, tutorial source code, and fti library files
 The library is installed at the $FTI\_INSTALL\_DIR the source code of the FTI library is in ${FTI\_ROOT}/src and the source code of the tutorial is under ${FTI\_ROOT}/tutorial. 
 
