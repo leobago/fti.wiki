@@ -1,6 +1,6 @@
 In this page we present a tutorial of FTI. 
 
-##Installation 
+## Installation 
 
 1. Create FTI directory
 >mkdir FTI
