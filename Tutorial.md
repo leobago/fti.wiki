@@ -1,7 +1,7 @@
 In this page we present a tutorial of FTI. 
 
-=  Installation 
-== Preparation
+#  Installation 
+## Preparation
 1. Create FTI directory
 ```bash
 mkdir FTI
@@ -28,7 +28,7 @@ cd fti
 FTI_ROOT=$PWD
 ```
 
-== Configure and Install
+## Configure and Install
 1. Create build directory and change into it
 ```bash
 mkdir build
