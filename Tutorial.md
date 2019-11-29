@@ -36,7 +36,7 @@ cd build
 ```
 2. Build FTI
 ```bash
-cmake -DCMAKE_INSTALL_PREFIX:PATH=$(FTI_INSTALL_DIR) -DENABLE_TUTORIAL=1 ..
+cmake -DCMAKE_INSTALL_PREFIX:PATH=$FTI_INSTALL_DIR -DENABLE_TUTORIAL=1 ..
 make
 make install
 ```
@@ -44,5 +44,32 @@ make install
 The flag -DENABLE\_TUTORIAL=1 besides building FTI, will also build the tutorial files
 
 ## Executables, tutorial source code, and fti library files
-The library is installed at the $FTI\_INSTALL\_DIR the source code of the FTI library is in ${FTI\_ROOT}/src and the source code of the tutorial is under ${FTI\_ROOT}/tutorial. 
+The library is installed at the $FTI\_INSTALL\_DIR the source code of the FTI library is in ${FTI\_ROOT}/src and the source code of the tutorial is under ${FTI\_ROOT}/tutorial, the executables of the tutorial are under ${FTI\_ROOT}/build/tutorial/. For conveniency on the rest of the tutorial set also the following variables: 
 
+```bash
+TUTORIAL_EXEC=${FTI_ROOT}/build/tutorial/
+TUTORIAL_SRC=${FTI_ROOT}/src/tutorial/
+```
+
+# Demonstration of FTI
+
+To demonstrate the various safety levels of FTI, we will execute an example which uses the API function ‘FTI\_Snapshot()’. Run the example in each case for at least one minute and interrupt the execution after that time by pressing ‘ctrl+c’. In some systems 'ctrl+c' does not kill all executing MPI processes, to kill all processes just killall 'executable'.
+
+## L1 - Local checkpoint on the nodes
+
+Change into folder ${TUTORIAL\_EXEC}/L1 and run the execution with ‘make hdl1’. While the program is running, you may follow the events by observing the contents in the ‘local’ folder. In order to do that you can use the commands: 
+
+```bash
+watch -n 1 $(find local)
+watch -n 1 $(du -kh local)
+```
+or
+```bash
+cd local; watch -n 1 $(ls -lR)
+```
+
+(It may be illuminating to open the files in the ‘${TUTORIAL\_EXEC}/L1/meta’ folder, using a text editor. What kind of information do you think is kept in these files?)
+
+After interrupting the execution, run again ‘make hdl1’. The execution will (hopefully) resume from where the checkpoint was taken.
+
+After the successful restart, interrupt the execution and delete one of the checkpoint files. The files are stored as (you can also simply delete the whole node directory): ${TUTORIAL\_EXEC}/local/<NODE>/<EXEC-ID>/l1/ckpt<ID>-Rank<RANK>.fti. You will notice, that in that case the program won’t be able to resume the execution.
