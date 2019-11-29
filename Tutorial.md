@@ -105,10 +105,24 @@ Change into folder ${TUTORIAL\_EXEC}/L4 and run the execution with ‘make hd4�
 
 ## L4 – Differential Checkpoint:
 
-Change into folder ${TUTORIAL\_EXEC}DCP/ and run the execution with ‘make hdDCP’. While the progam is running you may follow the “blue” messages in the terminal. What is actually happening? After a couple of checkpoints, you can kill the application and restart it. 
+Change into folder ${TUTORIAL\_EXEC}/DCP/ and run the execution with ‘make hdDCP’. While the progam is running you may follow the “blue” messages in the terminal. What is actually happening? After a couple of checkpoints, you can kill the application and restart it. 
 
 Delete all files under ./local, ./global/ ./meta/ and open file config.DCP.fti with your favorite text editor. Change the following parameters :
 1. ckpt\_io = 3 to ckpt\_io = 1
 2. failure = “x” to failure = 0
 
 The first option changes the file format and the second option indicates that we will do a fresh run (not a recovery). Run the execution with ‘make hdDCP’, do you observe any difference in the timings of the checkpoints?
+
+# Practiice 
+
+1. In the ‘${TUTORIAL\_SRC}/practice’ folder you will find the source code of the program we used to demonstrate the FTI features. In this case without FTI being implemented. Try to implement FTI. You can use either the ‘FTI\_Snapshot’ or ‘FTI\_Checkpoint’ function to cause FTI taking a checkpoint. To build the code changes you implemented you can :
+
+```bash
+cd $FTI_ROOT/build
+make
+```
+
+To execute your implementation change directory to ${TUTORIAL\_EXEC}/practice and execute the binary hdp.exe. 
+
+
+2. Change into the folder ‘${TUTORIAL\_EXEC}/tutorial/experiment’ and play with the settings of the configuration file. To run the programm, type: ‘mpirun -n 8 hd.exe config.fti <GRIDSIZE>’. Perform executions with ‘Head=0’ and ‘Head=1’, do you notice any difference in the execution duration? (Note: You may take frequent L3 checkpointing and a gridsize of 256 or higher. In that case you will most likely see a difference). (Remark: <GRIDSIZE> denotes the dynamic memory of each mpi process in MB)
