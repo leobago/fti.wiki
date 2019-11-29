@@ -76,7 +76,7 @@ After the successful restart, interrupt the execution and delete one of the chec
 
 ## L2 – local checkpoint on the nodes + copy to the neighbor node:
 
-Change into folder ${TUTORIAL_EXEC}/L2 and run the execution with ‘make hdl2’. While the program is running, you may follow the events by observing the contents in the ‘local’ folder.
+Change into folder ${TUTORIAL\_EXEC}/L2 and run the execution with ‘make hdl2’. While the program is running, you may follow the events by observing the contents in the ‘local’ folder.
 
 After interrupting the execution, run again ‘make hdl2’. The execution will also in this case (hopefully) resume from where the checkpoint was taken.
 
