@@ -1,4 +1,4 @@
-In this page we present a tutorial of FTI. 
+I this page we present a tutorial of FTI. 
 
 #  Installation 
 ## Preparation
@@ -113,7 +113,7 @@ Delete all files under ./local, ./global/ ./meta/ and open file config.DCP.fti w
 
 The first option changes the file format and the second option indicates that we will do a fresh run (not a recovery). Run the execution with ‘make hdDCP’, do you observe any difference in the timings of the checkpoints?
 
-# Practiice 
+# Practice 
 
 1. In the ‘${TUTORIAL\_SRC}/practice’ folder you will find the source code of the program we used to demonstrate the FTI features. In this case without FTI being implemented. Try to implement FTI. You can use either the ‘FTI\_Snapshot’ or ‘FTI\_Checkpoint’ function to cause FTI taking a checkpoint. To build the code changes you implemented you can :
 
