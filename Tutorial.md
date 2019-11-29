@@ -3,18 +3,30 @@ In this page we present a tutorial of FTI.
 ## Installation 
 
 1. Create FTI directory
->mkdir FTI
->cd FTI
+```bash
+mkdir FTI
+cd FTI
+```
 2. Create Installation Directory
->> mkdir install-fti
+```bash
+mkdir install-fti
+```
 3. Set enviromental variable to installation path
->> FTI\_INSTALL\_DIR=$PWD/install-fti
+```bash
+FTI_INSTALL_DIR=$PWD/install-fti
+```
 4. Download FTI.
-> git clone https://github.com/leobago/fti 
+```bash
+git clone https://github.com/leobago/fti 
+```
 5. Change into base directory
+```bash
 >cd fti
+```
 6. Set Enviroment Variable to FTI root
->FTI\_ROOT=$PWD
+```bash
+FTI_ROOT=$PWD
+```
 
 ## Configure and Install
 1. Create build directory and change into it
@@ -24,7 +36,7 @@ cd build
 ```
 2. Build FTI
 ```bash
-cmake -DCMAKE\_INSTALL\_PREFIX:PATH=$(FTI\_INSTALL\_DIR) -DENABLE\_TUTORIAL=1 ..
+cmake -DCMAKE_INSTALL_PREFIX:PATH=$(FTI_INSTALL_DIR) -DENABLE_TUTORIAL=1 ..
 make
 make install
 ```
