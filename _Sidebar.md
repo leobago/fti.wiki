@@ -10,4 +10,5 @@
 ### [Examples](Examples)  
 ### [Applications integrated with FTI](Applications-integrated-with-FTI)  
 ### [FTI-FF (FTI File Format)](FTI-File-Format) 
+### [Tutorial](Tutorial) 
 ### [Acknowledgements](Acknowledgements)
