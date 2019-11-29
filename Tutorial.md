@@ -76,16 +76,38 @@ After the successful restart, interrupt the execution and delete one of the chec
 
 ## L2 – local checkpoint on the nodes + copy to the neighbor node:
 
-Change into folder ${TUTORIAL_EXEC}/L2 and run the execution with ‘make hdl2’. While the program is
-running, you may follow the events by observing the contents in the ‘local’ folder.
+Change into folder ${TUTORIAL_EXEC}/L2 and run the execution with ‘make hdl2’. While the program is running, you may follow the events by observing the contents in the ‘local’ folder.
 
-After interrupting the execution, run again ‘make hdl2’. The execution will also in this case
-(hopefully) resume from where the checkpoint was taken.
+After interrupting the execution, run again ‘make hdl2’. The execution will also in this case (hopefully) resume from where the checkpoint was taken.
 
-After the successful restart, interrupt the execution and delete one of the checkpoint files.
-You will notice that now the program (hopefully) will be able to resume the execution. Try to
-delete more then one file.
+After the successful restart, interrupt the execution and delete one of the checkpoint files. You will notice that now the program (hopefully) will be able to resume the execution. Try to delete more then one file.
 
 ### Questions: In order to keep the execution able to resume:
 1. How many files you can delete?
 2. Which files can you delete?
+
+L3 – local checkpoint on the nodes + copy to the neighbor node + RS encoding:
+
+Change into folder ${TUTORIAL\_EXEC}/L3 and run the execution with ‘make hdl3’. While the program is running, you may follow the events by observing the contents in the ‘local’ folder.
+
+After interrupting the execution, run again ‘make hd3’. The execution will (surprisingly) also in this case resume from where the checkpoint was taken.
+
+After the successful restart, interrupt the execution and delete one of the checkpoint files, the
+program will be able to resume.
+
+### Questions: In order to keep the execution able to resume:
+1. How many files you can delete?
+2. Which files can you delete?
+
+## L4 – flush of the checkpoints to the parallel file system:
+Change into folder ${TUTORIAL\_EXEC}/L4 and run the execution with ‘make hd4’. While the program is running, you may follow the events by observing the contents in the ‘global’ folder. After interrupting the execution, run again ‘make hd4’. The execution will resume from where the checkpoint was taken.
+
+
+## L4 – Differential Checkpoint:
+
+Change into folder ${TUTORIAL\_EXEC}DCP/ and run the execution with ‘make hdDCP’. While the progam is running you may follow the “blue” messages in the terminal. What is actually happening? After a couple of checkpoints, you can kill the application and restart it. 
+
+Delete all files under ./local, ./global/ ./meta/ and open file config.DCP.fti with your favorite text editor. Change the following parameters :
+1. ckpt\_io = 3 to ckpt\_io = 1
+2. failure = “x” to failure = 0
+The first option changes the file format and the second option indicates that we will do a fresh run (not a recovery). Run the execution with ‘make hdDCP’, do you observe any difference in the timings of the checkpoints?
