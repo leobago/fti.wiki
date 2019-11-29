@@ -72,4 +72,20 @@ cd local; watch -n 1 $(ls -lR)
 
 After interrupting the execution, run again ‘make hdl1’. The execution will (hopefully) resume from where the checkpoint was taken.
 
-After the successful restart, interrupt the execution and delete one of the checkpoint files. The files are stored as (you can also simply delete the whole node directory): ${TUTORIAL\_EXEC}/local/<NODE>/<EXEC-ID>/l1/ckpt<ID>-Rank<RANK>.fti. You will notice, that in that case the program won’t be able to resume the execution.
+After the successful restart, interrupt the execution and delete one of the checkpoint files. The files are stored as (you can also simply delete the whole node directory): ${TUTORIAL\_EXEC}/L1//local/<NODE>/<EXEC-ID>/l1/ckpt<ID>-Rank<RANK>.fti. You will notice, that in that case the program won’t be able to resume the execution.
+
+## L2 – local checkpoint on the nodes + copy to the neighbor node:
+
+Change into folder ${TUTORIAL_EXEC}/L2 and run the execution with ‘make hdl2’. While the program is
+running, you may follow the events by observing the contents in the ‘local’ folder.
+
+After interrupting the execution, run again ‘make hdl2’. The execution will also in this case
+(hopefully) resume from where the checkpoint was taken.
+
+After the successful restart, interrupt the execution and delete one of the checkpoint files.
+You will notice that now the program (hopefully) will be able to resume the execution. Try to
+delete more then one file.
+
+### Questions: In order to keep the execution able to resume:
+1. How many files you can delete?
+2. Which files can you delete?
