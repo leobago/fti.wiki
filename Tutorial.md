@@ -21,7 +21,7 @@ git clone https://github.com/leobago/fti
 ```
 5. Change into base directory
 ```bash
->cd fti
+cd fti
 ```
 6. Set Enviroment Variable to FTI root
 ```bash
