@@ -1,6 +1,8 @@
-I this page we present a tutorial of FTI. 
+I this page we present a tutorial of FTI. The purpose of the practice section is for you to get familiar with the FTI API as well as with the configuration file. Therefore there is limited information on how you should proceed.  
+
 
 #  Installation 
+
 ## Preparation
 1. Create FTI directory
 ```bash
@@ -13,7 +15,7 @@ mkdir install-fti
 ```
 3. Set enviromental variable to installation path
 ```bash
-FTI_INSTALL_DIR=$PWD/install-fti
+export FTI_INSTALL_DIR=$PWD/install-fti
 ```
 4. Download FTI.
 ```bash
@@ -25,7 +27,7 @@ cd fti
 ```
 6. Set Enviroment Variable to FTI root
 ```bash
-FTI_ROOT=$PWD
+export FTI_ROOT=$PWD
 ```
 
 ## Configure and Install
@@ -47,9 +49,11 @@ The flag -DENABLE\_TUTORIAL=1 besides building FTI, will also build the tutorial
 The library is installed at the $FTI\_INSTALL\_DIR the source code of the FTI library is in ${FTI\_ROOT}/src and the source code of the tutorial is under ${FTI\_ROOT}/tutorial, the executables of the tutorial are under ${FTI\_ROOT}/build/tutorial/. For conveniency on the rest of the tutorial set also the following variables: 
 
 ```bash
-TUTORIAL_EXEC=${FTI_ROOT}/build/tutorial/
-TUTORIAL_SRC=${FTI_ROOT}/src/tutorial/
+export TUTORIAL_EXEC=${FTI_ROOT}/build/tutorial/
+export TUTORIAL_SRC=${FTI_ROOT}/src/tutorial/
 ```
+
+You should always export this variables every time you try to start/continue the tutorial.
 
 # Demonstration of FTI
 
