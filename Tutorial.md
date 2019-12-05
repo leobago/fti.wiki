@@ -50,10 +50,10 @@ The library is installed at the $FTI\_INSTALL\_DIR the source code of the FTI li
 
 ```bash
 export TUTORIAL_EXEC=${FTI_ROOT}/build/tutorial/
-export TUTORIAL_SRC=${FTI_ROOT}/src/tutorial/
+export TUTORIAL_SRC=${FTI_ROOT}/tutorial/
 ```
 
-You should always export this variables every time you try to start/continue the tutorial.
+You should always export this variables every time you try to start/continue the tutorial. Under the ${TUTORIAL\_SRC} directory you can find various directories, each directory corresponds to a step presented in the tutorial. 
 
 # Demonstration of FTI
 
@@ -104,7 +104,7 @@ program will be able to resume.
 2. Which files can you delete?
 
 ## L4 – flush of the checkpoints to the parallel file system:
-Change into folder ${TUTORIAL\_EXEC}/L4 and run the execution with ‘make hd4’. While the program is running, you may follow the events by observing the contents in the ‘global’ folder. After interrupting the execution, run again ‘make hd4’. The execution will resume from where the checkpoint was taken.
+Change into folder ${TUTORIAL\_EXEC}/L4 and run the execution with ‘make hdl4’. While the program is running, you may follow the events by observing the contents in the ‘global’ folder. After interrupting the execution, run again ‘make hdl4’. The execution will resume from where the checkpoint was taken.
 
 
 ## L4 – Differential Checkpoint:
@@ -128,5 +128,18 @@ make
 
 To execute your implementation change directory to ${TUTORIAL\_EXEC}/practice and execute the binary hdp.exe. 
 
+Besides implementing the source code you need also to create an appropriate configuration file. Information about the options in the configuration file can be found [[https://github.com/leobago/fti/wiki/Configuration|here]] and example configuration files can be found [[https://github.com/leobago/fti/wiki/Configuration-Examples|here]].  
 
-2. Change into the folder ‘${TUTORIAL\_EXEC}/tutorial/experiment’ and play with the settings of the configuration file. To run the programm, type: ‘mpirun -n 8 hd.exe config.fti <GRIDSIZE>’. Perform executions with ‘Head=0’ and ‘Head=1’, do you notice any difference in the execution duration? (Note: You may take frequent L3 checkpointing and a gridsize of 256 or higher. In that case you will most likely see a difference). (Remark: <GRIDSIZE> denotes the dynamic memory of each mpi process in MB)
+
+```bash
+cd $TUTORIAL_EXEC/practice
+make
+mpirun -n 4 ./hdp.exe GRID_SIZE
+```
+
+GRID\_SIZE is an integer number defining the size of the grid to be solved in Mb. 
+
+
+2. Change into the folder ‘${TUTORIAL\_EXEC}/tutorial/experiment’ and play with the settings of the configuration file. To run the program, type: ‘mpirun -n 8 
+hdex.exe  <GRIDSIZE> config.fti’. Perform executions with ‘Head=0’ and ‘Head=1’, do you notice any difference in the execution duration? (Note: You may take frequent L3 checkpointing and a gridsize of 256 or higher. In that case you will most likely see a difference). (Remark: <GRIDSIZE> denotes the dynamic memory of each mpi process in MB)
+
