@@ -128,7 +128,7 @@ make
 
 To execute your implementation change directory to ${TUTORIAL\_EXEC}/practice and execute the binary hdp.exe. 
 
-Besides implementing the source code you need also to create an appropriate configuration file. Information about the options in the configuration file can be found [[https://github.com/leobago/fti/wiki/Configuration|here]] and example configuration files can be found [[https://github.com/leobago/fti/wiki/Configuration-Examples|here]].  
+Besides implementing the source code you need also to create an appropriate configuration file. Information about the options in the configuration file can be found [[Configuration|here]] and example configuration files can be found [[Configuration-Examples|here]].  
 
 
 ```bash
